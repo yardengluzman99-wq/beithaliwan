@@ -59,8 +59,8 @@ export const DEFAULT_LIWAN_PARAMS: LiwanParams = {
   renderMode: 'realistic',
   sunTime: 'sunset',
   viewMode: '3d',
-  showMatAnno: true,
-  showDimAnno: true,
+  showMatAnno: false,
+  showDimAnno: false,
   layers: {
     roof: true,
     vaults: true,
@@ -149,3 +149,71 @@ export function filterArchiveExamples(
     );
   });
 }
+
+export interface StairLayout {
+  courtW: number;
+  courtD: number;
+  courtFloorY: number;
+  frontWallZ: number;
+  balcD: number;
+  balcFrontZ: number;
+  stairD: number;
+  stairFrontZ: number;
+  stairCenterZ: number;
+  landingW: number;
+  landingLeftX: number;
+  landingRightX: number;
+  landingCenterX: number;
+  numRisers: number;
+  numTreads: number;
+  stepH: number;
+  stepRun: number;
+  bottomX: number;
+}
+
+export function computeStairLayout(totalW: number, totalD: number, baseY: number): StairLayout {
+  const courtW = Number((totalW + 7.5).toFixed(3));
+  const courtD = Number((totalD + 8.5).toFixed(3));
+  const courtFloorY = 0.16;
+  const frontWallZ = Number((1.3 + courtD / 2 - 0.22).toFixed(3));
+
+  const balcD = 2.1;
+  const balcFrontZ = Number((totalD / 2 + balcD).toFixed(3));
+
+  const stairD = 1.45;
+  const stairFrontZ = Number((balcFrontZ + stairD).toFixed(3));
+  const stairCenterZ = Number((balcFrontZ + stairD / 2).toFixed(3));
+
+  const landingW = 1.55;
+  const landingRightX = Number((totalW / 2 - 0.05).toFixed(3));
+  const landingLeftX = Number((landingRightX - landingW).toFixed(3));
+  const landingCenterX = Number(((landingLeftX + landingRightX) / 2).toFixed(3));
+
+  const numRisers = 14;
+  const numTreads = numRisers - 1;
+  const stepH = Number(((baseY - courtFloorY) / numRisers).toFixed(4));
+  const stepRun = Number(Math.min(0.32, Math.max(0.25, (landingLeftX - 0.55) / numTreads)).toFixed(4));
+  const bottomX = Number((landingLeftX - numTreads * stepRun).toFixed(4));
+
+  return {
+    courtW,
+    courtD,
+    courtFloorY,
+    frontWallZ,
+    balcD,
+    balcFrontZ,
+    stairD,
+    stairFrontZ,
+    stairCenterZ,
+    landingW,
+    landingLeftX,
+    landingRightX,
+    landingCenterX,
+    numRisers,
+    numTreads,
+    stepH,
+    stepRun,
+    bottomX,
+  };
+}
+

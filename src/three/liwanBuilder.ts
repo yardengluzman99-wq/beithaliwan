@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   calculateLiwanMetrics,
+  computeStairLayout,
   type LayerKey,
   type LiwanParams,
   type RenderMode,
@@ -350,6 +351,7 @@ export function buildLiwanHouse(
   const D = params.depth;
   const H = params.height;
   const tw = params.wallT;
+  const stair = computeStairLayout(totalW, totalD, baseY);
 
   const { palette, allMaterials } = createMaterialPalette(tex, params.renderMode, clipPlanes);
   const geometries: THREE.BufferGeometry[] = [];
@@ -448,9 +450,8 @@ export function buildLiwanHouse(
   };
 
   // 1. COURTYARD (Hosh), CISTERN WELL, JARS & MEDITERRANEAN TREES
-  const courtW = totalW + 7.5;
-  const courtD = totalD + 8.5;
-  addMesh(groups.site, trackGeo(new THREE.BoxGeometry(courtW, 0.16, courtD)), palette.court, 0, 0.08, 1.3);
+  const { courtW, courtD, courtFloorY, frontWallZ } = stair;
+  addMesh(groups.site, trackGeo(new THREE.BoxGeometry(courtW, courtFloorY, courtD)), palette.court, 0, courtFloorY / 2, 1.3);
   const swH = 1.15;
   addMesh(groups.site, trackGeo(new THREE.BoxGeometry(0.45, swH, courtD)), palette.stoneDark, -courtW / 2 + 0.22, swH / 2, 1.3);
   addMesh(groups.site, trackGeo(new THREE.BoxGeometry(0.45, swH, courtD)), palette.stoneDark, courtW / 2 - 0.22, swH / 2, 1.3);
@@ -460,7 +461,7 @@ export function buildLiwanHouse(
     palette.stoneDark,
     -courtW * 0.32,
     swH / 2,
-    1.3 + courtD / 2 - 0.22
+    frontWallZ
   );
   addMesh(
     groups.site,
@@ -468,21 +469,22 @@ export function buildLiwanHouse(
     palette.stoneDark,
     courtW * 0.32,
     swH / 2,
-    1.3 + courtD / 2 - 0.22
+    frontWallZ
   );
   // Courtyard gate pillars
   const gateGeo = trackGeo(new THREE.BoxGeometry(0.6, swH + 0.35, 0.6));
-  addMesh(groups.site, gateGeo, palette.stone, -courtW * 0.14, (swH + 0.35) / 2, 1.3 + courtD / 2 - 0.22);
-  addMesh(groups.site, gateGeo, palette.stone, courtW * 0.14, (swH + 0.35) / 2, 1.3 + courtD / 2 - 0.22);
+  addMesh(groups.site, gateGeo, palette.stone, -courtW * 0.14, (swH + 0.35) / 2, frontWallZ);
+  addMesh(groups.site, gateGeo, palette.stone, courtW * 0.14, (swH + 0.35) / 2, frontWallZ);
 
-  // Cistern wellhead & terracotta jars
+  // Cistern wellhead & terracotta jars (anchored cleanly clear of balcony and stair)
+  const wellZ = stair.balcFrontZ + 1.35;
   addMesh(
     groups.site,
     trackGeo(new THREE.CylinderGeometry(0.55, 0.62, 0.72, 12)),
     palette.stoneDark,
     -totalW * 0.32,
     0.45,
-    D / 2 + 3.4
+    wellZ
   );
   addMesh(
     groups.site,
@@ -490,14 +492,21 @@ export function buildLiwanHouse(
     palette.stone,
     -totalW * 0.32,
     0.82,
-    D / 2 + 3.4,
+    wellZ,
     Math.PI / 2,
     0,
     0
   );
   const jarGeo = trackGeo(createClayJarGeo());
-  addMesh(groups.site, jarGeo, palette.clayPot, -W / 2 - 0.5, 0.16, D / 2 + 2.3);
-  const smallJar = addMesh(groups.site, jarGeo, palette.clayPot, W / 2 + 0.5, 0.16, D / 2 + 2.3);
+  addMesh(groups.site, jarGeo, palette.clayPot, -W / 2 - 0.55, courtFloorY, stair.balcFrontZ + 0.65);
+  const smallJar = addMesh(
+    groups.site,
+    jarGeo,
+    palette.clayPot,
+    courtW * 0.14 - 0.75,
+    courtFloorY,
+    frontWallZ - 0.75
+  );
   smallJar.scale.set(0.78, 0.78, 0.78);
 
   if (params.renderMode === 'realistic') {
@@ -602,7 +611,22 @@ export function buildLiwanHouse(
       addMesh(groups.ground, sideDoorGeo, palette.wood, sx, 1.02, D / 2 + tw / 2 - 0.15);
     }
 
-    const balcD = 2.1;
+    const {
+      balcD,
+      balcFrontZ,
+      stairD,
+      stairFrontZ,
+      stairCenterZ,
+      landingW,
+      landingLeftX,
+      landingRightX,
+      landingCenterX,
+      numTreads,
+      stepH,
+      stepRun,
+      bottomX,
+    } = stair;
+
     addMesh(
       groups.ground,
       trackGeo(new THREE.BoxGeometry(totalW + 0.35, slabT, totalD + balcD)),
@@ -625,32 +649,177 @@ export function buildLiwanHouse(
       addMesh(groups.ground, corbelGeo, palette.stoneDark, cx, gfH - 0.15, D / 2 + tw + 0.85);
     }
 
+    // Balcony front balustrade — continuous across center & wings, with dedicated portal at landingLeftX..totalW/2
     const balH = 0.95;
-    const railW = totalW * 0.33;
-    const railPlaneGeo = trackGeo(new THREE.PlaneGeometry(railW, balH));
-    const handrailGeo = trackGeo(new THREE.BoxGeometry(railW + 0.2, 0.12, 0.24));
-    const pierOuterGeo = trackGeo(new THREE.BoxGeometry(0.3, balH + 0.14, 0.3));
-    const pierInnerGeo = trackGeo(new THREE.BoxGeometry(0.28, balH + 0.14, 0.28));
+    const balRailZ = balcFrontZ - 0.12;
+    const pierGeo = trackGeo(new THREE.BoxGeometry(0.28, balH + 0.14, 0.28));
+    const frontPierXs = [-totalW / 2 + 0.12, -W / 2, W / 2, landingLeftX];
+    frontPierXs.forEach((px) => {
+      addMesh(groups.ground, pierGeo, palette.stone, px, baseY + (balH + 0.14) / 2, balRailZ);
+    });
+    for (let idx = 0; idx < frontPierXs.length - 1; idx++) {
+      const xStart = frontPierXs[idx];
+      const xEnd = frontPierXs[idx + 1];
+      const segW = Math.max(0.4, xEnd - xStart - 0.24);
+      const midX = (xStart + xEnd) / 2;
+      addMesh(groups.ground, trackGeo(new THREE.PlaneGeometry(segW, balH)), palette.parapet, midX, baseY + balH / 2, balRailZ);
+      addMesh(groups.ground, trackGeo(new THREE.BoxGeometry(segW + 0.24, 0.12, 0.24)), palette.stone, midX, baseY + balH, balRailZ);
+    }
 
+    // Balcony side return railings (left & right ends)
+    const sideRailLen = balcD - 0.18;
+    const sideRailZ = totalD / 2 + sideRailLen / 2;
+    const sideRailPlane = trackGeo(new THREE.PlaneGeometry(sideRailLen, balH));
+    const sideHandrailGeo = trackGeo(new THREE.BoxGeometry(0.24, 0.12, sideRailLen + 0.14));
     for (const dir of [-1, 1] as const) {
-      const rx = dir * (totalW * 0.335);
-      addMesh(groups.ground, railPlaneGeo, palette.parapet, rx, baseY + balH / 2, totalD / 2 + balcD - 0.12);
-      addMesh(groups.ground, handrailGeo, palette.stone, rx, baseY + balH, totalD / 2 + balcD - 0.12);
-      addMesh(groups.ground, pierOuterGeo, palette.stone, dir * (totalW / 2 - 0.12), baseY + (balH + 0.14) / 2, totalD / 2 + balcD - 0.12);
-      addMesh(groups.ground, pierInnerGeo, palette.stone, dir * (totalW * 0.16), baseY + (balH + 0.14) / 2, totalD / 2 + balcD - 0.12);
+      const sideX = dir * (totalW / 2 - 0.12);
+      addMesh(groups.ground, sideRailPlane, palette.parapet, sideX, baseY + balH / 2, sideRailZ, 0, Math.PI / 2, 0);
+      addMesh(groups.ground, sideHandrailGeo, palette.stone, sideX, baseY + balH, sideRailZ);
+    }
+    // Pier at balcony outer right corner behind landing
+    addMesh(groups.ground, pierGeo, palette.stone, landingRightX - 0.07, baseY + (balH + 0.14) / 2, balRailZ);
+
+    // Exterior Staircase Top Landing flush with balcony portal
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.BoxGeometry(landingW, slabT, stairD)),
+      palette.stone,
+      landingCenterX,
+      gfH + slabT / 2,
+      stairCenterZ
+    );
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.BoxGeometry(landingW + 0.14, 0.14, stairD + 0.14)),
+      palette.stoneDark,
+      landingCenterX,
+      gfH + slabT - 0.06,
+      stairCenterZ
+    );
+
+    // Vaulted masonry support pier under the top stair landing
+    const underLandingH = gfH - courtFloorY;
+    addMesh(
+      groups.ground,
+      trackGeo(
+        createArchPanelGeo(
+          landingW - 0.08,
+          underLandingH,
+          landingW * 0.56,
+          underLandingH * 0.52,
+          0.34,
+          stairD - 0.1
+        )
+      ),
+      palette.stoneDark,
+      landingCenterX,
+      courtFloorY,
+      stairCenterZ
+    );
+
+    // Landing railings (front & right outer edges; left side open to stair flight, back open to balcony)
+    const landOuterZ = stairFrontZ - 0.12;
+    const landRightRailX = landingRightX - 0.12;
+    addMesh(groups.ground, pierGeo, palette.stone, landRightRailX, baseY + (balH + 0.14) / 2, landOuterZ);
+    addMesh(groups.ground, pierGeo, palette.stone, landingLeftX, baseY + (balH + 0.14) / 2, landOuterZ);
+    const landFrontRailW = Math.max(0.4, landRightRailX - landingLeftX - 0.24);
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.PlaneGeometry(landFrontRailW, balH)),
+      palette.parapet,
+      (landingLeftX + landRightRailX) / 2,
+      baseY + balH / 2,
+      landOuterZ
+    );
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.BoxGeometry(landFrontRailW + 0.26, 0.12, 0.24)),
+      palette.stone,
+      (landingLeftX + landRightRailX) / 2,
+      baseY + balH,
+      landOuterZ
+    );
+    const landSideLen = Math.max(0.4, landOuterZ - balRailZ - 0.24);
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.PlaneGeometry(landSideLen, balH)),
+      palette.parapet,
+      landRightRailX,
+      baseY + balH / 2,
+      (balRailZ + landOuterZ) / 2,
+      0,
+      Math.PI / 2,
+      0
+    );
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.BoxGeometry(0.24, 0.12, landSideLen + 0.24)),
+      palette.stone,
+      landRightRailX,
+      baseY + balH,
+      (balRailZ + landOuterZ) / 2
+    );
+
+    // Parallel Stone Stair Flight descending leftward (-X) inside the courtyard
+    const treadGeo = trackGeo(new THREE.BoxGeometry(stepRun + 0.03, stepH, stairD));
+    for (let i = 0; i < numTreads; i++) {
+      const sx = bottomX + (i + 0.5) * stepRun;
+      const topY = courtFloorY + (i + 1) * stepH;
+      addMesh(groups.ground, treadGeo, palette.stone, sx, topY - stepH / 2, stairCenterZ);
+      const underH = topY - stepH - courtFloorY;
+      if (underH > 0.02) {
+        addMesh(
+          groups.ground,
+          trackGeo(new THREE.BoxGeometry(stepRun, underH, stairD - 0.1)),
+          palette.stoneDark,
+          sx,
+          courtFloorY + underH / 2,
+          stairCenterZ
+        );
+      }
     }
 
-    const numSteps = 12;
-    const stepH = baseY / numSteps;
-    const stepD = 0.36;
-    const stairX = totalW / 2 - 1.25;
-    const treadGeo = trackGeo(new THREE.BoxGeometry(1.55, stepH, stepD + 0.04));
-    for (let i = 0; i < numSteps; i++) {
-      const sy = (i + 0.5) * stepH;
-      const sz = totalD / 2 + balcD + (numSteps - i) * stepD;
-      addMesh(groups.ground, treadGeo, palette.stone, stairX, sy, sz);
-      addMesh(groups.ground, trackGeo(new THREE.BoxGeometry(1.48, sy, stepD)), palette.stoneDark, stairX, sy / 2, sz);
-    }
+    // Sloped masonry stair parapet wall & stone coping handrail along front outer edge
+    const railStartY = courtFloorY + stepH + balH;
+    const railEndY = baseY + balH;
+    const parapetShape = new THREE.Shape();
+    parapetShape.moveTo(bottomX, courtFloorY);
+    parapetShape.lineTo(landingLeftX, courtFloorY);
+    parapetShape.lineTo(landingLeftX, railEndY);
+    parapetShape.lineTo(bottomX, railStartY);
+    parapetShape.closePath();
+    const slopedWallGeo = trackGeo(
+      new THREE.ExtrudeGeometry(parapetShape, { depth: 0.2, bevelEnabled: false })
+    );
+    slopedWallGeo.translate(0, 0, -0.1);
+    addMesh(groups.ground, slopedWallGeo, palette.stone, 0, 0, landOuterZ);
+
+    const dxSlope = landingLeftX - bottomX;
+    const dySlope = railEndY - railStartY;
+    const slopeLen = Math.hypot(dxSlope, dySlope) + 0.12;
+    const slopeAngle = Math.atan2(dySlope, dxSlope);
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.BoxGeometry(slopeLen, 0.12, 0.26)),
+      palette.stoneDark,
+      (bottomX + landingLeftX) / 2,
+      (railStartY + railEndY) / 2 + 0.02,
+      landOuterZ,
+      0,
+      0,
+      slopeAngle
+    );
+
+    // Bottom stair newel post at courtyard arrival
+    const newelH = stepH + balH + 0.18;
+    addMesh(
+      groups.ground,
+      trackGeo(new THREE.BoxGeometry(0.32, newelH, 0.32)),
+      palette.stone,
+      bottomX - 0.12,
+      courtFloorY + newelH / 2,
+      landOuterZ
+    );
   }
 
   // 3. MAIN LIVING LEVEL WALLS, TILE FLOOR & HANGING BRASS LANTERN
@@ -835,13 +1004,13 @@ export function buildLiwanHouse(
       arab: params.stories === 2 ? 'الدرج الخارجي والدرابزين' : 'خرزة البئر والحوش',
       desc:
         params.stories === 2
-          ? 'גרם המדרגות החיצוני המחבר בין חצר המחסן התחתון למרפסת קומת המגורים, על גבי זיזי אבן ומעקה סבכה.'
+          ? 'גרם המדרגות החיצוני מאבן מסותתת, העולה מחצר החוש במקביל לחזית על גבי קשת תמך אל פתח הכניסה במרפסת קומת המגורים.'
           : 'באר איסוף מי גשמים, כדי חרס (חאביה) לצינון מים וחצר אבן מרוצפת בצל עץ הזית.',
       group: params.stories === 2 ? 'ground' : 'site',
       pos: new THREE.Vector3(
-        params.stories === 2 ? totalW / 2 - 1.15 : -totalW * 0.32,
-        params.stories === 2 ? baseY * 0.65 : 0.9,
-        D / 2 + 3.2
+        params.stories === 2 ? (stair.bottomX + stair.landingLeftX) / 2 : -totalW * 0.32,
+        params.stories === 2 ? stair.courtFloorY + baseY * 0.55 : 0.9,
+        params.stories === 2 ? stair.stairCenterZ : stair.balcFrontZ + 1.35
       ),
     },
     {

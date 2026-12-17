@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Sun, Sunset, Moon, Compass, Tag, Ruler, Box, FileCode2, X } from 'lucide-react';
+import { Sun, Sunset, Moon, Tag, Ruler, Box, FileCode2, X } from 'lucide-react';
 import {
   calculateLiwanMetrics,
   computeExplodeOffsets,
@@ -10,6 +10,7 @@ import {
   type LiwanParams,
   type RenderMode,
   type SunTime,
+  type ViewMode,
 } from '../utils/architectureMath';
 import { createLiwanTextures, type LiwanTextureSet } from '../three/liwanTextures';
 import { buildLiwanHouse, type AnnoAnchor, type BuiltLiwanHouse } from '../three/liwanBuilder';
@@ -22,6 +23,7 @@ export interface DetailToastData {
 
 interface LiwanViewportProps {
   params: LiwanParams;
+  onViewChange: (view: ViewMode) => void;
   onRenderModeChange: (mode: RenderMode) => void;
   onSunTimeChange: (sun: SunTime) => void;
   onToggleAnno: (kind: 'mat' | 'dim') => void;
@@ -48,6 +50,7 @@ function detectSoftwareWebGL(): boolean {
 
 export const LiwanViewport: React.FC<LiwanViewportProps> = ({
   params,
+  onViewChange,
   onRenderModeChange,
   onSunTimeChange,
   onToggleAnno,
@@ -83,7 +86,6 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     requestRender: () => void;
   } | null>(null);
 
-  // Sync projected annotation DOM nodes without React re-renders
   const syncAnnotationPins = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -112,7 +114,7 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xd4ae87, 0.011);
+    scene.fog = new THREE.FogExp2(0xefe6d5, 0.013);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -129,14 +131,14 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     const controls = new OrbitControls(perspCam, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.07;
-    controls.maxPolarAngle = Math.PI * 0.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
     controls.target.set(0, 3.2, 0);
 
-    const hemiLight = new THREE.HemisphereLight(0xffd9b3, 0x5e3e26, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0xffe4c4, 0x8a7256, 0.72);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffbc73, 1.65);
-    sunLight.position.set(22, 10, 15);
+    const sunLight = new THREE.DirectionalLight(0xffc98a, 1.45);
+    sunLight.position.set(22, 12, 16);
     sunLight.castShadow = !isSoftwareGl;
     sunLight.shadow.mapSize.width = 1024;
     sunLight.shadow.mapSize.height = 1024;
@@ -151,27 +153,27 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     sunLight.shadow.normalBias = 0.02;
     scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(0xb8cbe0, 0.28);
+    const fillLight = new THREE.DirectionalLight(0xd4e2f0, 0.25);
     fillLight.position.set(-16, 10, -14);
     scene.add(fillLight);
 
     const lanternLight = new THREE.PointLight(0xffa94d, 1.4, 12, 1.8);
     scene.add(lanternLight);
 
-    const earthGeo = new THREE.CircleGeometry(75, 48);
+    const earthGeo = new THREE.CircleGeometry(80, 48);
     earthGeo.rotateX(-Math.PI / 2);
-    const earthMat = new THREE.MeshStandardMaterial({ color: 0xb89b74, roughness: 0.96 });
+    const earthMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc9, roughness: 0.96 });
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
     earthMesh.position.y = -0.05;
     earthMesh.receiveShadow = true;
     scene.add(earthMesh);
 
-    const gridHelper = new THREE.GridHelper(36, 36, 0x263547, 0x9ca3af);
+    const gridHelper = new THREE.GridHelper(36, 36, 0x5c4e3e, 0xc9beaa);
     gridHelper.position.y = -0.02;
     const gridMats = Array.isArray(gridHelper.material) ? gridHelper.material : [gridHelper.material];
     gridMats.forEach((m) => {
       m.transparent = true;
-      m.opacity = 0.22;
+      m.opacity = 0.2;
     });
     scene.add(gridHelper);
 
@@ -238,29 +240,28 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
 
         const sxRaw = (_projVec.x * 0.5 + 0.5) * cw;
         let sy = (-_projVec.y * 0.5 + 0.5) * ch;
-        const minTop = cw < 640 ? 156 : 86;
-        const minX = cw < 640 ? 74 : 58;
-        if (sxRaw < 24 || sxRaw > cw - 24 || sy < 36 || sy > ch - 28) return;
+        const minTop = 36;
+        const minX = cw < 640 ? 78 : 70;
+        if (sxRaw < 24 || sxRaw > cw - 24 || sy < 24 || sy > ch - 24) return;
         const sx = Math.min(cw - minX, Math.max(minX, sxRaw));
         sy = Math.max(minTop, sy);
 
-        // Prevent pin overlap on screen
         let finalCollides = false;
-        for (let iter = 0; iter < 5; iter++) {
+        for (let iter = 0; iter < 6; iter++) {
           const collides = placedBoxes.some(
-            (b) => Math.abs(b.x - sx) < 134 && Math.abs(b.y - sy) < 30
+            (b) => Math.abs(b.x - sx) < 174 && Math.abs(b.y - sy) < 32
           );
           if (!collides) {
             finalCollides = false;
             break;
           }
           finalCollides = true;
-          if (sy + 31 <= ch - 36 && cw < 640) {
-            sy += 31;
-          } else if (sy - 30 >= minTop) {
-            sy -= 30;
+          if (sy + 32 <= ch - 32 && cw < 640) {
+            sy += 32;
+          } else if (sy - 32 >= minTop) {
+            sy -= 32;
           } else {
-            sy += 30;
+            sy += 32;
           }
         }
         if (finalCollides && cw < 640) return;
@@ -276,8 +277,8 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
         }
         btn.className =
           anchor.type === 'dim'
-            ? 'pointer-events-auto absolute -translate-x-1/2 -translate-y-full border border-[#8E5B24]/65 bg-[#FBF9F4]/95 px-2 py-0.5 text-[11px] font-semibold text-[#6D4418] font-mono-tech whitespace-nowrap rounded-sm shadow-sm transition-colors hover:bg-[#EFE9DC]'
-            : 'pointer-events-auto absolute -translate-x-1/2 -translate-y-full border border-[#C8BCA5] bg-[#FBF9F4]/95 px-2.5 py-1 text-[11px] font-medium text-[#231C15] whitespace-nowrap rounded-sm shadow-sm transition-colors hover:border-[#8E5B24] hover:text-[#6D4418]';
+            ? 'pointer-events-auto absolute -translate-x-1/2 -translate-y-full border border-[#8E5B24]/55 bg-[#FBF9F4]/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#6D4418] font-mono-tech whitespace-nowrap rounded-md shadow-xs transition-colors hover:bg-[#EFE9DC]'
+            : 'pointer-events-auto absolute -translate-x-1/2 -translate-y-full border border-[#D8CEBC] bg-[#FBF9F4]/95 px-2.5 py-1 text-[11px] font-medium text-[#231C15] whitespace-nowrap rounded-md shadow-xs transition-colors hover:border-[#8E5B24] hover:text-[#6D4418]';
         btn.style.left = `${sx.toFixed(1)}px`;
         btn.style.top = `${sy.toFixed(1)}px`;
         btn.textContent = anchor.title;
@@ -395,6 +396,8 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
       requestRender();
     };
     window.addEventListener('resize', onResize);
+    const ro = new ResizeObserver(onResize);
+    ro.observe(container);
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
@@ -409,6 +412,7 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       window.removeEventListener('resize', onResize);
+      ro.disconnect();
       controls.removeEventListener('change', requestRender);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       controls.dispose();
@@ -427,7 +431,6 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     };
   }, []);
 
-  // Rebuild geometry & materials when structural/render params change
   useEffect(() => {
     const st = sceneRef.current;
     if (!st) return;
@@ -465,7 +468,6 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     params.renderMode,
   ]);
 
-  // Update layer visibility
   useEffect(() => {
     const st = sceneRef.current;
     if (!st || !st.built) return;
@@ -475,65 +477,62 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     st.requestRender();
   }, [params.layers]);
 
-  // Update annotation pin toggles
   useEffect(() => {
     syncAnnotationPins.current();
   }, [params.showMatAnno, params.showDimAnno]);
 
-  // Trigger smooth damped explode transition
   useEffect(() => {
     const st = sceneRef.current;
     if (!st) return;
     st.requestRender();
   }, [params.explode]);
 
-  // Update lighting / atmosphere / blueprint mode
   useEffect(() => {
     const st = sceneRef.current;
     if (!st) return;
     const earthMat = st.earthMesh.material as THREE.MeshStandardMaterial;
 
     if (params.renderMode === 'blueprint') {
-      st.scene.fog = new THREE.FogExp2(0xf3efe6, 0.008);
+      st.scene.fog = new THREE.FogExp2(0xf5f2ea, 0.011);
       st.scene.environmentIntensity = 0.45;
       st.sunLight.color.setHex(0xfffaf0);
       st.sunLight.intensity = 1.15;
       st.sunLight.position.set(16, 24, 16);
       st.hemiLight.color.setHex(0xffffff);
-      st.hemiLight.groundColor.setHex(0xd6cfc0);
-      st.hemiLight.intensity = 0.85;
+      st.hemiLight.groundColor.setHex(0xe3dccb);
+      st.hemiLight.intensity = 0.9;
       st.fillLight.intensity = 0.25;
       st.lanternLight.intensity = 0;
-      earthMat.color.setHex(0xebe6da);
+      earthMat.color.setHex(0xf1ece0);
       st.gridHelper.visible = true;
     } else {
       st.gridHelper.visible = params.viewMode !== '3d';
       if (params.sunTime === 'noon') {
-        st.scene.fog = new THREE.FogExp2(0xd9ccb8, 0.009);
-        st.scene.environmentIntensity = 0.65;
-        st.sunLight.color.setHex(0xfff5e4);
-        st.sunLight.intensity = 1.22;
-        st.sunLight.position.set(12, 28, 16);
-        st.hemiLight.color.setHex(0xe8f1f8);
-        st.hemiLight.groundColor.setHex(0x8c7355);
-        st.hemiLight.intensity = 0.68;
+        st.scene.fog = new THREE.FogExp2(0xf2ece0, 0.013);
+        st.scene.environmentIntensity = 0.68;
+        st.sunLight.color.setHex(0xfff6e8);
+        st.sunLight.intensity = 1.25;
+        st.sunLight.position.set(14, 28, 18);
+        st.hemiLight.color.setHex(0xf4f7fa);
+        st.hemiLight.groundColor.setHex(0xdfd5c1);
+        st.hemiLight.intensity = 0.78;
         st.fillLight.intensity = 0.28;
         st.lanternLight.intensity = 0.3;
-        earthMat.color.setHex(0xcbb48e);
+        earthMat.color.setHex(0xe8e0cf);
       } else if (params.sunTime === 'sunset') {
-        st.scene.fog = new THREE.FogExp2(0xd4ae87, 0.011);
-        st.scene.environmentIntensity = 0.55;
-        st.sunLight.color.setHex(0xffbc73);
-        st.sunLight.intensity = 1.28;
-        st.sunLight.position.set(22, 10, 15);
-        st.hemiLight.color.setHex(0xffd9b3);
-        st.hemiLight.groundColor.setHex(0x5e3e26);
-        st.hemiLight.intensity = 0.58;
-        st.fillLight.intensity = 0.22;
-        st.lanternLight.intensity = 1.8;
-        earthMat.color.setHex(0xb89b74);
+        st.scene.fog = new THREE.FogExp2(0xefe6d5, 0.013);
+        st.scene.environmentIntensity = 0.58;
+        st.sunLight.color.setHex(0xffc785);
+        st.sunLight.intensity = 1.3;
+        st.sunLight.position.set(22, 11, 16);
+        st.hemiLight.color.setHex(0xffe7c9);
+        st.hemiLight.groundColor.setHex(0xc8b59a);
+        st.hemiLight.intensity = 0.72;
+        st.fillLight.intensity = 0.24;
+        st.lanternLight.intensity = 1.7;
+        earthMat.color.setHex(0xe2d6c1);
       } else {
-        st.scene.fog = new THREE.FogExp2(0x131620, 0.016);
+        st.scene.fog = new THREE.FogExp2(0x161a24, 0.016);
         st.scene.environmentIntensity = 0.14;
         st.sunLight.color.setHex(0x7c97cc);
         st.sunLight.intensity = 0.32;
@@ -544,13 +543,12 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
         st.fillLight.intensity = 0.06;
         st.lanternLight.intensity = 5.5;
         st.lanternLight.distance = 18;
-        earthMat.color.setHex(0x2b241d);
+        earthMat.color.setHex(0x241e18);
       }
     }
     st.requestRender();
   }, [params.renderMode, params.sunTime, params.viewMode]);
 
-  // Update camera preset & architectural section cut planes
   useEffect(() => {
     const st = sceneRef.current;
     if (!st || !mountRef.current) return;
@@ -610,60 +608,66 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
     params.renderMode === 'blueprint'
       ? 'drafting-grid-bg'
       : params.sunTime === 'noon'
-      ? 'bg-gradient-to-b from-[#DDE4E7] via-[#EFEAE0] to-[#EDE5D5]'
+      ? 'bg-gradient-to-b from-[#F5F1E7] to-[#EDE6D6]'
       : params.sunTime === 'sunset'
-      ? 'bg-gradient-to-b from-[#DDD0C4] via-[#EBD6BC] to-[#EAD7BE]'
-      : 'bg-gradient-to-b from-[#1D2230] via-[#2B2724] to-[#231D19]';
+      ? 'bg-gradient-to-b from-[#F4EDE0] to-[#EAE0CD]'
+      : 'bg-gradient-to-b from-[#1A1F2B] to-[#231D18]';
 
-  const viewLabels: Record<LiwanParams['viewMode'], string> = {
-    '3d': 'PERSPECTIVE · 3D',
-    plan: 'PLAN · +1.45M CUT',
-    secA: 'SECTION A-A · LONGITUDINAL',
-    secB: 'SECTION B-B · TRANSVERSE',
-    elev: 'SOUTH ELEVATION · TRIPLE ARCH',
-  };
+  const viewModes: { id: ViewMode; label: string }[] = [
+    { id: '3d', label: 'תלת-ממד' },
+    { id: 'plan', label: 'תוכנית' },
+    { id: 'secA', label: 'חתך A-A' },
+    { id: 'secB', label: 'חתך B-B' },
+    { id: 'elev', label: 'חזית' },
+  ];
 
   return (
-    <main className={`relative w-full h-full overflow-hidden select-none ${bgClass}`}>
-      {/* Isolated WebGL Mount */}
-      <div
-        ref={mountRef}
-        data-testid="liwan-canvas-container"
-        className="w-full h-full cursor-grab active:cursor-grabbing"
-      />
+    <div className="space-y-3.5">
+      {/* Uncluttered Single-Row Desktop Toolbar Above Canvas */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* View Switcher */}
+        <div className="inline-flex items-center gap-0.5 bg-[#EFE9DC] rounded-xl p-1 max-w-full overflow-x-auto">
+          {viewModes.map((v) => {
+            const active = params.viewMode === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => onViewChange(v.id)}
+                className={`px-2.5 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#FBF9F4] text-[#231C15] font-semibold shadow-xs'
+                    : 'text-[#6B5D4D] hover:text-[#231C15]'
+                }`}
+              >
+                {v.label}
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Precision Archival Corner Reticles */}
-      <div className="pointer-events-none absolute inset-3 border border-[#8E5B24]/20">
-        <span className="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-[#8E5B24]/60" />
-        <span className="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-[#8E5B24]/60" />
-        <span className="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-[#8E5B24]/60" />
-        <span className="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-[#8E5B24]/60" />
-      </div>
-
-      {/* Top Viewport Precision Toolbar (No backdrop-blur over WebGL) */}
-      <div className="pointer-events-none absolute top-3.5 right-3.5 left-3.5 sm:top-5 sm:right-5 sm:left-5 z-20 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-        {/* Render & Lighting Controls */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center bg-[#FBF9F4]/95 border border-[#D8CEBC] rounded-sm p-0.5 shadow-sm">
+        {/* Render, Sun Lighting & Optional Annotation Toggles */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="inline-flex items-center gap-0.5 bg-[#EFE9DC] rounded-xl p-1">
             <button
               type="button"
               onClick={() => onRenderModeChange('realistic')}
-              className={`flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium rounded-sm whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                 params.renderMode === 'realistic'
-                  ? 'bg-[#8E5B24] text-[#FBF9F4] font-semibold'
-                  : 'text-[#5C4E3E] hover:text-[#231C15]'
+                  ? 'bg-[#FBF9F4] text-[#231C15] font-semibold shadow-xs'
+                  : 'text-[#6B5D4D] hover:text-[#231C15]'
               }`}
             >
               <Box className="w-3.5 h-3.5" />
-              <span>רינדור חומרים PBR</span>
+              <span>רינדור חומרים</span>
             </button>
             <button
               type="button"
               onClick={() => onRenderModeChange('blueprint')}
-              className={`flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium rounded-sm whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                 params.renderMode === 'blueprint'
-                  ? 'bg-[#8E5B24] text-[#FBF9F4] font-semibold'
-                  : 'text-[#5C4E3E] hover:text-[#231C15]'
+                  ? 'bg-[#FBF9F4] text-[#231C15] font-semibold shadow-xs'
+                  : 'text-[#6B5D4D] hover:text-[#231C15]'
               }`}
             >
               <FileCode2 className="w-3.5 h-3.5" />
@@ -672,14 +676,15 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
           </div>
 
           {params.renderMode === 'realistic' && (
-            <div className="flex items-center bg-[#FBF9F4]/95 border border-[#D8CEBC] rounded-sm p-0.5 shadow-sm">
+            <div className="inline-flex items-center gap-0.5 bg-[#EFE9DC] rounded-xl p-1">
               <button
                 type="button"
                 onClick={() => onSunTimeChange('noon')}
-                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs rounded-sm whitespace-nowrap transition-colors ${
+                aria-label="תאורת צהריים"
+                className={`flex items-center gap-1 px-2 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                   params.sunTime === 'noon'
-                    ? 'bg-[#E8DBC2] text-[#5F3912] font-semibold'
-                    : 'text-[#5C4E3E] hover:text-[#231C15]'
+                    ? 'bg-[#FBF9F4] text-[#6D4418] font-semibold shadow-xs'
+                    : 'text-[#6B5D4D] hover:text-[#231C15]'
                 }`}
               >
                 <Sun className="w-3.5 h-3.5" />
@@ -688,10 +693,11 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
               <button
                 type="button"
                 onClick={() => onSunTimeChange('sunset')}
-                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs rounded-sm whitespace-nowrap transition-colors ${
+                aria-label="תאורת שקיעה"
+                className={`flex items-center gap-1 px-2 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                   params.sunTime === 'sunset'
-                    ? 'bg-[#E8DBC2] text-[#5F3912] font-semibold'
-                    : 'text-[#5C4E3E] hover:text-[#231C15]'
+                    ? 'bg-[#FBF9F4] text-[#6D4418] font-semibold shadow-xs'
+                    : 'text-[#6B5D4D] hover:text-[#231C15]'
                 }`}
               >
                 <Sunset className="w-3.5 h-3.5" />
@@ -700,10 +706,11 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
               <button
                 type="button"
                 onClick={() => onSunTimeChange('night')}
-                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs rounded-sm whitespace-nowrap transition-colors ${
+                aria-label="תאורת לילה"
+                className={`flex items-center gap-1 px-2 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                   params.sunTime === 'night'
-                    ? 'bg-[#E8DBC2] text-[#5F3912] font-semibold'
-                    : 'text-[#5C4E3E] hover:text-[#231C15]'
+                    ? 'bg-[#FBF9F4] text-[#6D4418] font-semibold shadow-xs'
+                    : 'text-[#6B5D4D] hover:text-[#231C15]'
                 }`}
               >
                 <Moon className="w-3.5 h-3.5" />
@@ -711,24 +718,16 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
               </button>
             </div>
           )}
-        </div>
 
-        {/* Annotation Toggles & Active View Readout */}
-        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-          <div className="hidden md:flex items-center gap-2 bg-[#FBF9F4]/95 border border-[#D8CEBC] rounded-sm px-3 py-1.5 text-[11px] font-mono-tech text-[#5C4E3E] shadow-sm">
-            <Compass className="w-3.5 h-3.5 text-[#8E5B24]" />
-            <span dir="ltr">{viewLabels[params.viewMode]}</span>
-          </div>
-
-          <div className="flex items-center bg-[#FBF9F4]/95 border border-[#D8CEBC] rounded-sm p-0.5 shadow-sm">
+          <div className="inline-flex items-center gap-0.5 bg-[#EFE9DC] rounded-xl p-1">
             <button
               type="button"
               onClick={() => onToggleAnno('mat')}
               aria-pressed={params.showMatAnno}
-              className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs rounded-sm whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1 px-2 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                 params.showMatAnno
-                  ? 'bg-[#E8DBC2] text-[#5F3912] font-semibold'
-                  : 'text-[#5C4E3E] hover:text-[#231C15]'
+                  ? 'bg-[#8E5B24] text-[#FBF9F4] font-semibold shadow-xs'
+                  : 'text-[#6B5D4D] hover:text-[#231C15]'
               }`}
             >
               <Tag className="w-3.5 h-3.5" />
@@ -738,10 +737,10 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
               type="button"
               onClick={() => onToggleAnno('dim')}
               aria-pressed={params.showDimAnno}
-              className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs rounded-sm whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1 px-2 py-1.5 text-[11px] sm:text-xs rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                 params.showDimAnno
-                  ? 'bg-[#E8DBC2] text-[#5F3912] font-semibold'
-                  : 'text-[#5C4E3E] hover:text-[#231C15]'
+                  ? 'bg-[#8E5B24] text-[#FBF9F4] font-semibold shadow-xs'
+                  : 'text-[#6B5D4D] hover:text-[#231C15]'
               }`}
             >
               <Ruler className="w-3.5 h-3.5" />
@@ -751,53 +750,61 @@ export const LiwanViewport: React.FC<LiwanViewportProps> = ({
         </div>
       </div>
 
-      {/* Projected 3D Annotations Layer */}
-      <div ref={annoLayerRef} className="pointer-events-none absolute inset-0 overflow-hidden z-10" />
-
-      {/* Architectural Detail Inspection Card */}
-      {activeToast && (
+      {/* Serene Uncluttered 3D Viewport */}
+      <div
+        className={`relative w-full h-[64vh] min-h-[480px] max-h-[680px] rounded-2xl border border-[#E5DDD0] overflow-hidden select-none ${bgClass}`}
+      >
         <div
-          role="region"
-          aria-label="פרט אדריכלי"
-          className="absolute bottom-4 right-3.5 left-3.5 sm:right-auto sm:bottom-12 sm:left-5 z-20 sm:max-w-sm bg-[#FBF9F4]/98 border border-[#8E5B24]/45 rounded-sm p-3.5 sm:p-4 shadow-xl"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h4 className="font-ornate text-base sm:text-lg font-bold text-[#6D4418] leading-snug">
-                {activeToast.title}
-              </h4>
-              {activeToast.arab && (
-                <div className="font-arab text-sm sm:text-base text-[#5C4E3E] mt-0.5">{activeToast.arab}</div>
-              )}
+          ref={mountRef}
+          data-testid="liwan-canvas-container"
+          className="w-full h-full cursor-grab active:cursor-grabbing"
+        />
+
+        {/* Optional Projected 3D Annotations Layer (Hidden by default for clean view) */}
+        <div ref={annoLayerRef} className="pointer-events-none absolute inset-0 overflow-hidden z-10" />
+
+        {/* Architectural Detail Inspection Card */}
+        {activeToast && (
+          <div
+            role="region"
+            aria-label="פרט אדריכלי"
+            className="absolute bottom-4 right-4 left-4 sm:right-auto sm:bottom-5 sm:left-5 z-20 sm:max-w-sm bg-[#FBF9F4]/98 border border-[#D8CEBC] rounded-xl p-4 shadow-lg"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h4 className="font-ornate text-base font-bold text-[#6D4418] leading-snug">
+                  {activeToast.title}
+                </h4>
+                {activeToast.arab && (
+                  <div className="font-arab text-sm text-[#5C4E3E] mt-0.5">{activeToast.arab}</div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectToast(null)}
+                aria-label="סגור פירוט אדריכלי"
+                className="p-1 text-[#7A6A57] hover:text-[#231C15] transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onSelectToast(null)}
-              aria-label="סגור פירוט אדריכלי"
-              className="p-1 text-[#7A6A57] hover:text-[#231C15] transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {activeToast.desc && (
+              <p className="mt-2 text-xs leading-relaxed text-[#3E3328]">{activeToast.desc}</p>
+            )}
           </div>
-          {activeToast.desc && (
-            <p className="mt-2 text-xs leading-relaxed text-[#3E3328]">{activeToast.desc}</p>
-          )}
-        </div>
-      )}
+        )}
 
-      {/* Subtle CAD Controls & Scale Footer */}
-      <div className="pointer-events-none absolute bottom-4 right-5 left-5 z-10 hidden sm:flex items-center justify-between gap-4">
-        <div className="bg-[#FBF9F4]/92 border border-[#D8CEBC] rounded-sm px-3 py-1 text-[11px] text-[#5C4E3E] shadow-xs">
-          סיבוב: גרירה שמאלית · הזזה: גרירה ימנית · זום: גלגלת · לחץ על תווית חומר לפירוט
-        </div>
+        {/* Quiet Single-Line Orbit Hint */}
         <div
-          dir="ltr"
-          className="flex items-center gap-2 bg-[#FBF9F4]/92 border border-[#D8CEBC] rounded-sm px-3 py-1 text-[11px] font-mono-tech text-[#5C4E3E] shadow-xs"
+          className={`pointer-events-none absolute bottom-3.5 left-4 z-10 text-[11px] ${
+            params.sunTime === 'night' && params.renderMode === 'realistic'
+              ? 'text-[#D6CBB8]/75'
+              : 'text-[#7A6B59]'
+          }`}
         >
-          <span className="inline-block w-10 h-1.5 border-b border-x border-[#8E5B24]" />
-          <span>1.0 m SCALE</span>
+          גרור לסיבוב · גלגלת לזום
         </div>
       </div>
-    </main>
+    </div>
   );
 };

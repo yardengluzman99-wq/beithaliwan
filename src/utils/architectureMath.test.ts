@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   calculateLiwanMetrics,
   computeExplodeOffsets,
+  computeStairLayout,
   filterArchiveExamples,
   DEFAULT_LIWAN_PARAMS,
 } from './architectureMath';
@@ -71,3 +72,27 @@ test('filterArchiveExamples filters by region and Arabic/Hebrew text query', () 
   const darArabic = filterArchiveExamples(EXAMPLES_20, 'دار', 'all');
   assert.ok(darArabic.length >= 5);
 });
+
+test('computeStairLayout keeps exterior staircase inside courtyard wall and aligned with balcony opening', () => {
+  const testCases = [
+    DEFAULT_LIWAN_PARAMS,
+    { liwanW: 3.6, depth: 6.0, height: 3.5, wallT: 0.5, stories: 2 as const },
+    { liwanW: 5.8, depth: 10.2, height: 5.6, wallT: 1.0, stories: 2 as const },
+  ];
+
+  for (const tc of testCases) {
+    const m = calculateLiwanMetrics(tc);
+    const stair = computeStairLayout(m.totalW, m.totalD, m.baseY);
+    const innerFaceOfFrontWall = stair.frontWallZ - 0.225;
+
+    assert.ok(
+      stair.stairFrontZ < innerFaceOfFrontWall - 1.2,
+      `Stair (${stair.stairFrontZ}) must remain clear inside courtyard wall (${innerFaceOfFrontWall})`
+    );
+    assert.ok(stair.bottomX > 0.3, `Bottom step (${stair.bottomX}) should stay clear of central doorway axis`);
+    assert.ok(stair.landingRightX < m.totalW / 2, 'Landing must align within balcony width');
+    const totalClimb = stair.numRisers * stair.stepH;
+    assert.ok(Math.abs(stair.courtFloorY + totalClimb - m.baseY) < 0.02, 'Steps must bridge courtyard floor to balcony');
+  }
+});
+
