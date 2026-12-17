@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  --bg-studio: #F7F3EA;
+  --bg-panel: #FBF9F4;
+  --bg-surface: #EFE9DC;
+  --bg-surface-hover: #E5DEC9;
+  --border-hairline: rgba(110, 86, 56, 0.22);
+  --border-strong: rgba(142, 91, 36, 0.45);
+  --text-primary: #231C15;
+  --text-secondary: #5C4E3E;
+  --text-muted: #857562;
+  --accent-brass: #8E5B24;
+  --accent-brass-dim: rgba(142, 91, 36, 0.14);
+  --accent-terracotta: #9E472D;
+
+  --font-display: "David Libre", "Frank Ruhl Libre", Georgia, serif;
+  --font-ornate: "Frank Ruhl Libre", "David Libre", Georgia, serif;
+  --font-arab: "Aref Ruqaa", "Amiri", serif;
+  --font-arab-scholar: "Amiri", serif;
+  --font-sans: "IBM Plex Sans Hebrew", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-studio);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+@media (max-width: 1023px) {
+  body {
+    overflow: auto;
+    height: auto;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-ornate {
+  font-family: var(--font-ornate);
+}
+
+.font-arab {
+  font-family: var(--font-arab);
+}
+
+.font-arab-scholar {
+  font-family: var(--font-arab-scholar);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision architectural range sliders on warm parchment */
+input[type="range"].arch-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(110, 86, 56, 0.22);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].arch-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent-brass);
+  border: 1.5px solid #FBF9F4;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(35, 28, 21, 0.3);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].arch-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type="range"].arch-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent-brass);
+  border: 1.5px solid #FBF9F4;
+  cursor: pointer;
+}
+
+/* Technical drafting grid background for Blueprint mode */
+.drafting-grid-bg {
+  background-color: #F6F2E8;
+  background-image:
+    linear-gradient(to right, rgba(110, 86, 56, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 86, 56, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(110, 86, 56, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 86, 56, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+/* Warm parchment scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(110, 86, 56, 0.06);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(142, 91, 36, 0.32);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(142, 91, 36, 0.5);
+}

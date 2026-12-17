@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>בית הליוואן | בית الليوان — מחקר אדריכלי ומודל תלת-ממדי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Aged Coffee Scroll & Sepia Ink Palette */
+      --coffee-darkest: #1D120B;
+      --coffee-dark: #2C1B12;
+      --coffee-med: #4A3020;
+      --coffee-warm: #6E4A32;
+      --parchment-light: #F3E8D2;
+      --parchment: #E8D7BA;
+      --parchment-aged: #DAC29C;
+      --parchment-deep: #CBB087;
+      --wax-red: #8A3320;
+      --wax-red-dark: #6B2415;
+      --bronze: #9C6F34;
+      --olive-ink: #475232;
+      --sepia-border: #8C6A47;
+      --sepia-line: rgba(92, 61, 40, 0.32);
+
+      --font-sans: "IBM Plex Sans Hebrew", Georgia, serif;
+      --font-display: "Frank Ruhl Libre", "Amiri", serif;
+      --font-arab: "Amiri", serif;
+      --font-mono: "IBM Plex Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--parchment);
+      color: var(--coffee-darkest);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      /* Aged parchment subtle texture */
+      background-image:
+        radial-gradient(ellipse at center, transparent 55%, rgba(74, 48, 32, 0.14) 100%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+    }
+
+    /* Vintage Coffee-Wood & Brass Header */
+    header {
+      background: linear-gradient(180deg, #2B1A11 0%, #3A2418 100%);
+      color: var(--parchment-light);
+      border-bottom: 3px double var(--parchment-aged);
+      padding: 10px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+      box-shadow: 0 4px 16px rgba(29, 18, 11, 0.35);
+      position: relative;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .arch-seal {
+      width: 44px;
+      height: 46px;
+      background: radial-gradient(circle at 50% 40%, #523422, #23140C);
+      border: 1.5px solid var(--parchment-aged);
+      border-radius: 22px 22px 3px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--parchment-aged);
+      flex-shrink: 0;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+    }
+
+    .title-block h1 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--parchment-light);
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .arab-title {
+      font-family: var(--font-arab);
+      color: var(--parchment-aged);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .title-block .sub {
+      font-size: 0.78rem;
+      color: var(--parchment-deep);
+      margin-top: 2px;
+    }
+
+    .author-cartouche {
+      background: #EFE2C9;
+      color: var(--coffee-darkest);
+      border: 2px solid var(--bronze);
+      outline: 1px solid #5E4025;
+      outline-offset: -4px;
+      padding: 5px 16px;
+      border-radius: 4px;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transition: transform 0.15s;
+    }
+    .author-cartouche:hover { transform: translateY(-1px); background: #F6ECDA; }
+    .author-cartouche strong { color: var(--wax-red); font-weight: 900; }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .scroll-btn {
+      font-family: var(--font-display);
+      background: var(--parchment);
+      color: var(--coffee-darkest);
+      border: 1.5px solid var(--sepia-border);
+      padding: 7px 15px;
+      border-radius: 4px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: all 0.15s;
+    }
+    .scroll-btn:hover { background: var(--parchment-light); }
+
+    .scroll-btn.wax {
+      background: linear-gradient(180deg, #9C3C26 0%, #7C2B19 100%);
+      color: var(--parchment-light);
+      border-color: #D7A876;
+    }
+    .scroll-btn.wax:hover { filter: brightness(1.1); }
+
+    /* Main Split Workspace */
+    .studio-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 345px 1fr;
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .studio-layout { grid-template-columns: 1fr; overflow: visible; }
+      .viewport-wrap { height: 66vh !important; }
+    }
+
+    /* Left Scroll Ledger Sidebar */
+    .control-panel {
+      background: linear-gradient(180deg, #E4D0B0 0%, #D9C09A 100%);
+      border-left: 2px solid var(--sepia-border);
+      overflow-y: auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: inset -4px 0 18px rgba(74, 48, 32, 0.12);
+    }
+
+    .ledger-card {
+      background: #F4E9D4;
+      border: 1px solid var(--sepia-border);
+      outline: 1px solid rgba(140, 106, 71, 0.28);
+      outline-offset: -4px;
+      border-radius: 4px;
+      padding: 13px 15px;
+      box-shadow: 0 3px 10px rgba(62, 38, 22, 0.09);
+      position: relative;
+    }
+
+    .ledger-heading {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--coffee-dark);
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid var(--sepia-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ledger-heading::after {
+      content: "❦";
+      color: var(--wax-red);
+      font-size: 0.9rem;
+    }
+
+    .view-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .ink-btn {
+      font-family: inherit;
+      background: #EAE0CA;
+      border: 1px solid var(--sepia-border);
+      color: var(--coffee-med);
+      padding: 7px 8px;
+      border-radius: 3px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .ink-btn:hover { background: #F9F2E3; color: var(--coffee-darkest); }
+    .ink-btn.active {
+      background: var(--coffee-dark);
+      color: var(--parchment-light);
+      border-color: var(--coffee-darkest);
+      font-weight: 700;
+    }
+
+    /* Explode Highlight Box */
+    .explode-card {
+      background: #EFE0C3;
+      border: 1.5px solid var(--wax-red);
+    }
+
+    .slider-row { margin-bottom: 11px; }
+    .slider-row:last-child { margin-bottom: 0; }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--coffee-med);
+      margin-bottom: 4px;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--wax-red);
+      font-weight: 700;
+      font-size: 0.8rem;
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #CBB087;
+      border-radius: 3px;
+      border: 1px solid #96744F;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--wax-red);
+      border: 2px solid #F4E9D4;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+
+    .seg-row { display: flex; gap: 6px; margin-top: 5px; }
+    .seg-btn {
+      flex: 1;
+      font-family: inherit;
+      background: #EAE0CA;
+      border: 1px solid var(--sepia-border);
+      color: var(--coffee-med);
+      padding: 6px 8px;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--olive-ink);
+      color: var(--parchment-light);
+      border-color: #2E361E;
+    }
+
+    .layers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .layer-chk {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--coffee-med);
+      cursor: pointer;
+      background: #EAE0CA;
+      padding: 5px 8px;
+      border-radius: 3px;
+      border: 1px solid rgba(140,106,71,0.4);
+    }
+    .layer-chk input { accent-color: var(--wax-red); cursor: pointer; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .metric-cell {
+      background: #EAE0CA;
+      border: 1px solid rgba(140,106,71,0.45);
+      border-radius: 3px;
+      padding: 6px 9px;
+    }
+    .metric-cell span { display: block; font-size: 0.7rem; color: var(--coffee-warm); }
+    .metric-cell strong {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--coffee-darkest);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* 3D Viewport */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #B9C8D4 0%, #DFD1B8 58%, #C4A983 100%);
+    }
+
+    .viewport-wrap.clay-bg {
+      background: radial-gradient(circle at center, #F3E7CF 0%, #DFC8A2 100%);
+    }
+
+    /* Subtle antique paper frame vignette over viewport corners */
+    .viewport-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 45px rgba(44, 27, 18, 0.28);
+      border: 1px solid rgba(92, 61, 40, 0.3);
+    }
+
+    #canvasContainer { width: 100%; height: 100%; cursor: grab; }
+    #canvasContainer:active { cursor: grabbing; }
+
+    /* Top Parchment Toolbar inside Viewport */
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      left: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .hud-group {
+      pointer-events: auto;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: rgba(244, 233, 212, 0.94);
+      border: 1.5px solid var(--sepia-border);
+      padding: 4px;
+      border-radius: 4px;
+      box-shadow: 0 3px 12px rgba(44, 27, 18, 0.2);
+    }
+
+    .hud-btn {
+      font-family: inherit;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--coffee-med);
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hud-btn:hover { background: rgba(140, 106, 71, 0.14); }
+    .hud-btn.active {
+      background: var(--coffee-dark);
+      color: var(--parchment-light);
+    }
+
+    /* Projected Parchment Annotations */
+    #annotationsLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .anno-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      background: #F6ECD8;
+      border: 1.5px solid var(--coffee-warm);
+      color: var(--coffee-darkest);
+      padding: 3px 9px;
+      border-radius: 3px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 9px rgba(29, 18, 11, 0.35);
+      cursor: pointer;
+    }
+    .anno-pin::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 5px 0 5px;
+      border-style: solid;
+      border-color: var(--coffee-warm) transparent transparent transparent;
+    }
+    .anno-pin.dim-pin {
+      background: #EFE2C8;
+      border-color: var(--wax-red);
+      color: var(--wax-red-dark);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+    .anno-pin.dim-pin::after { border-color: var(--wax-red) transparent transparent transparent; }
+    .anno-pin:hover { z-index: 20; background: #FFF8EA; }
+
+    /* Detail Card on Click */
+    .detail-toast {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      max-width: 350px;
+      background: #F5EBD7;
+      border: 2px solid var(--sepia-border);
+      outline: 1px solid rgba(92,61,40,0.3);
+      outline-offset: -5px;
+      border-radius: 4px;
+      padding: 15px 18px;
+      box-shadow: 0 10px 28px rgba(29, 18, 11, 0.42);
+      display: none;
+      z-index: 25;
+    }
+    .detail-toast.visible { display: block; }
+    .detail-toast h4 {
+      font-family: var(--font-display);
+      color: var(--wax-red);
+      font-size: 1.12rem;
+      margin-bottom: 3px;
+    }
+    .detail-toast .arab-sub {
+      font-family: var(--font-arab);
+      color: var(--olive-ink);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .detail-toast p { font-size: 0.82rem; color: var(--coffee-med); line-height: 1.5; }
+
+    .controls-hint {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(244, 233, 212, 0.9);
+      border: 1px solid var(--sepia-border);
+      padding: 4px 11px;
+      border-radius: 3px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--coffee-med);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Archive Modal (Ancient Scroll Book) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 18, 11, 0.75);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .archive-modal {
+      background: #EFE1C6;
+      border: 3px solid var(--coffee-dark);
+      outline: 2px solid var(--bronze);
+      outline-offset: -7px;
+      border-radius: 6px;
+      width: 100%;
+      max-width: 1120px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 65px rgba(0,0,0,0.65);
+    }
+
+    .archive-header {
+      padding: 16px 26px;
+      border-bottom: 2px solid var(--sepia-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #332014;
+      color: var(--parchment-light);
+    }
+    .archive-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      color: var(--parchment-light);
+    }
+
+    .archive-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px;
+      background: #E2CEAA;
+      border-bottom: 1px solid var(--sepia-border);
+      flex-wrap: wrap;
+    }
+
+    .archive-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .ex-card {
+      background: #F7EEDB;
+      border: 1px solid var(--sepia-border);
+      border-radius: 4px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(62,38,22,0.08);
+    }
+    .ex-card h4 { font-family: var(--font-display); font-size: 1.1rem; color: var(--coffee-darkest); }
+    .ex-loc { font-size: 0.78rem; color: var(--wax-red); font-weight: 700; }
+    .ex-desc { font-size: 0.81rem; color: var(--coffee-med); line-height: 1.45; }
+
+    .ex-drawings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #EDE0C7;
+      padding: 8px;
+      border-radius: 3px;
+      border: 1px solid var(--sepia-border);
+    }
+    .ex-draw-box { text-align: center; font-size: 0.69rem; color: var(--coffee-warm); font-weight: 600; }
+
+    .biblio-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .bib-card {
+      background: #F7EEDB;
+      border: 1px solid var(--sepia-border);
+      border-radius: 4px;
+      padding: 14px;
+    }
+    .bib-lang {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 3px;
+      background: var(--coffee-dark);
+      color: var(--parchment-light);
+      margin-bottom: 6px;
+    }
+    .bib-card h4 { font-family: var(--font-display); color: var(--coffee-darkest); font-size: 1.02rem; margin-bottom: 4px; }
+    .bib-card p { font-size: 0.82rem; color: var(--coffee-med); line-height: 1.5; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #D7C09B; }
+    ::-webkit-scrollbar-thumb { background: #8A6844; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-wrap">
+      <div class="arch-seal" aria-hidden="true">
+        <svg width="26" height="28" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M3 24V12C3 7 8 3 12 1C16 3 21 7 21 12V24"/>
+          <path d="M8 24V14C8 11 10 9 12 8C14 9 16 11 16 14V24"/>
+          <circle cx="12" cy="5.5" r="1.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="title-block">
+        <h1>בית הליוואן המסורתי <span class="arab-title">| بيت الليوان</span></h1>
+        <div class="sub">מגילת מחקר ומודל תלת-ממדי — פרופורציות, הרכבה, חתכים וחומרי בנייה מסורתיים</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="author-cartouche" onclick="editStudentName()" title="לחץ לשינוי השם שלך">
+        <span>הגשה מאת:</span>
+        <strong id="studentNameDisplay">שמך המלא כאן</strong>
+        <span style="opacity:0.65; font-size:0.75rem;">✎</span>
+      </div>
+      <button class="scroll-btn wax" onclick="openArchive('examples')">📜 ארכיון מחקר: מקורות ו-20 דוגמאות</button>
+    </div>
+  </header>
+
+  <div class="studio-layout">
+    <!-- Left Vintage Scroll Control Panel -->
+    <aside class="control-panel">
+      <div class="ledger-card">
+        <div class="ledger-heading">מבטים, תוכנית וחתכים</div>
+        <div class="view-grid">
+          <button class="ink-btn active" data-view="3d" onclick="setView('3d')">תלת-ממד חופשי</button>
+          <button class="ink-btn" data-view="plan" onclick="setView('plan')">תוכנית (חתך אופקי)</button>
+          <button class="ink-btn" data-view="secA" onclick="setView('secA')">חתך אורך A-A</button>
+          <button class="ink-btn" data-view="secB" onclick="setView('secB')">חתך רוחב B-B</button>
+          <button class="ink-btn" data-view="elev" onclick="setView('elev')" style="grid-column: 1 / -1;">חזית ראשית (שלוש הקשתות)</button>
+        </div>
+      </div>
+
+      <div class="ledger-card explode-card">
+        <div class="ledger-heading">פירוק והרכבה (איך הבית מתחבר)</div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>פיצוץ אקסונומטרי (Explode)</span>
+            <span id="valExplode" class="slider-val">0%</span>
+          </div>
+          <input id="sldExplode" type="range" min="0" max="100" value="0" oninput="onParamChange()" />
+        </div>
+        <div style="font-size: 0.75rem; color: var(--coffee-warm); margin: 7px 0 5px; font-weight:600;">הפרדת שכבות מבניות:</div>
+        <div class="layers-grid">
+          <label class="layer-chk"><input type="checkbox" id="chkRoof" checked onchange="onLayerToggle()"> גג / רעפים</label>
+          <label class="layer-chk"><input type="checkbox" id="chkVaults" checked onchange="onLayerToggle()"> קמרונות צולבים</label>
+          <label class="layer-chk"><input type="checkbox" id="chkArcade" checked onchange="onLayerToggle()"> חזית 3 הקשתות</label>
+          <label class="layer-chk"><input type="checkbox" id="chkWalls" checked onchange="onLayerToggle()"> קירות אבן דבש</label>
+          <label class="layer-chk"><input type="checkbox" id="chkGround" checked onchange="onLayerToggle()"> מסד ודרג חוץ</label>
+          <label class="layer-chk"><input type="checkbox" id="chkSite" checked onchange="onLayerToggle()"> חצר (חוש) ועצים</label>
+        </div>
+      </div>
+
+      <div class="ledger-card">
+        <div class="ledger-heading">פרופורציות ומידות המבנה</div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>רוחב הליוואן המרכזי (W)</span>
+            <span id="valWidth" class="slider-val">4.40 m</span>
+          </div>
+          <input id="sldWidth" type="range" min="3.6" max="5.8" step="0.1" value="4.4" oninput="onParamChange()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>עומק הבית והאולם (D)</span>
+            <span id="valDepth" class="slider-val">7.60 m</span>
+          </div>
+          <input id="sldDepth" type="range" min="6.0" max="10.2" step="0.2" value="7.6" oninput="onParamChange()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>גובה תקרה וקמרונות (H)</span>
+            <span id="valHeight" class="slider-val">4.50 m</span>
+          </div>
+          <input id="sldHeight" type="range" min="3.5" max="5.6" step="0.1" value="4.5" oninput="onParamChange()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>עובי קירות אבן (דבש)</span>
+            <span id="valWall" class="slider-val">0.75 m</span>
+          </div>
+          <input id="sldWall" type="range" min="0.50" max="1.00" step="0.05" value="0.75" oninput="onParamChange()" />
+        </div>
+
+        <div class="slider-row" style="margin-top: 9px;">
+          <div class="slider-label"><span>טיפולוגיית קומות:</span></div>
+          <div class="seg-row">
+            <button id="btn1Story" class="seg-btn" onclick="setStories(1)">קומה 1 (כפרי/חצר)</button>
+            <button id="btn2Story" class="seg-btn active" onclick="setStories(2)">2 קומות (עירוני + דרג)</button>
+          </div>
+        </div>
+
+        <div class="slider-row" style="margin-top: 9px;">
+          <div class="slider-label"><span>קירוי עליון מסורתי:</span></div>
+          <div class="seg-row">
+            <button id="btnRoofFlat" class="seg-btn active" onclick="setRoofType('flat')">גג שטוח ומעקה</button>
+            <button id="btnRoofTile" class="seg-btn" onclick="setRoofType('tile')">רעפי מרסיי</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ledger-card">
+        <div class="ledger-heading">סיכום פרופורציות</div>
+        <div class="metrics-grid">
+          <div class="metric-cell"><span>רוחב חזית כולל</span><strong id="mTotalW">15.2 m</strong></div>
+          <div class="metric-cell"><span>שטח קומת מגורים</span><strong id="mArea">115 m²</strong></div>
+          <div class="metric-cell"><span>מפתח קשת (1/3)</span><strong id="mArchSpan">1.55 m</strong></div>
+          <div class="metric-cell"><span>יחס גובה לרוחב</span><strong id="mRatio">1 : 1.02</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3D Viewport -->
+    <main id="viewportWrap" class="viewport-wrap">
+      <div id="canvasContainer"></div>
+
+      <div class="hud-top">
+        <div class="hud-group">
+          <button id="btnRenderReal" class="hud-btn active" onclick="setRenderMode('realistic')">רינדור מסורתי מפורט</button>
+          <button id="btnRenderClay" class="hud-btn" onclick="setRenderMode('clay')">שרטוט דיו וקלף</button>
+        </div>
+
+        <div class="hud-group">
+          <button id="btnSunNoon" class="hud-btn" onclick="setSunTime('noon')">אור צהריים</button>
+          <button id="btnSunSunset" class="hud-btn active" onclick="setSunTime('sunset')">שעת שקיעה חמה</button>
+          <button id="btnSunNight" class="hud-btn" onclick="setSunTime('night')">לילה + עששית</button>
+        </div>
+
+        <div class="hud-group">
+          <button id="btnAnnoMat" class="hud-btn active" onclick="toggleAnnotations('mat')">אנוטציות חומרים</button>
+          <button id="btnAnnoDim" class="hud-btn active" onclick="toggleAnnotations('dim')">מידות</button>
+        </div>
+      </div>
+
+      <div id="annotationsLayer"></div>
+
+      <div id="detailToast" class="detail-toast">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <h4 id="toastTitle">פרט אדריכלי</h4>
+          <button onclick="closeToast()" style="background:none; border:none; color:var(--coffee-warm); cursor:pointer; font-size:1rem; font-weight:700;">✕</button>
+        </div>
+        <div id="toastArab" class="arab-sub"></div>
+        <p id="toastBody"></p>
+      </div>
+
+      <div class="controls-hint">
+        סיבוב: גרירה שמאלית • הזזה: גרירה ימנית • זום: גלגלת • לחץ על כל פתקית לפירוט אדריכלי
+      </div>
+    </main>
+  </div>
+
+  <!-- Archive Modal -->
+  <div id="archiveModal" class="modal-backdrop">
+    <div class="archive-modal">
+      <div class="archive-header">
+        <h2>מגילת המחקר: ספרות קאנונית ו-20 דוגמאות מתועדות</h2>
+        <button class="scroll-btn" onclick="closeArchive()">✕ סגור</button>
+      </div>
+
+      <div class="archive-tabs">
+        <button id="tabBtnExamples" class="scroll-btn wax" onclick="switchArchiveTab('examples')">🏛️ 20 דוגמאות מתועדות (תוכניות, חתכים ופרופורציות)</button>
+        <button id="tabBtnBiblio" class="scroll-btn" onclick="switchArchiveTab('biblio')">📚 טקסטים קאנוניים (עברית, אנגלית וערבית)</button>
+      </div>
+
+      <div id="archiveBody" class="archive-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    // =========================================================
+    // 0. הגדרת שם הסטודנט/ית (שנה כאן לפני ההעלאה ל-GitHub!)
+    // =========================================================
+    const STUDENT_NAME = "שמך המלא כאן";
+
+    function initStudentName() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromUrl = urlParams.get('name') || urlParams.get('author');
+      const fromStore = localStorage.getItem('liwan_student_name');
+      document.getElementById('studentNameDisplay').textContent = fromUrl || fromStore || STUDENT_NAME;
+    }
+
+    function editStudentName() {
+      const cur = document.getElementById('studentNameDisplay').textContent;
+      const next = prompt('הזן את שמך המלא להצגה במגילה:', cur === 'שמך המלא כאן' ? '' : cur);
+      if (next && next.trim()) {
+        localStorage.setItem('liwan_student_name', next.trim());
+        document.getElementById('studentNameDisplay').textContent = next.trim();
+      }
+    }
+
+    // =========================================================
+    // 1. RESEARCH ARCHIVE: CANONICAL SOURCES & 20 EXAMPLES
+    // =========================================================
+    const CANONICAL_SOURCES = [
+      { lang: 'אנגלית (1932–1933)', title: 'Tawfiq Canaan — The Palestinian Arab House: Its Architecture and Folklore', desc: 'המחקר האתנוגרפי-אדריכלי הקאנוני הראשון (JPOS, ירושלים). מתעד מונחים ערביים מסורתיים: קירות דבש, מַסְטַבָּה, עַקְד (קמרון), אבני אבלק, לִיוואן, שַׁמְסִיָה ומבנה הבית הכפרי והעירוני.' },
+      { lang: 'אנגלית / עברית (1989, 1998)', title: 'Ron Fuchs & Michael Meyer-Brodnitz — The Emergence of the Central Hall House Type', desc: 'מחקר היסוד (וכן מאמרו של רון פוקס ב-Muqarnas XV) על התפתחות בית הליוואן התלת-מרחבי ו"בית האולם המרכזי" בארץ ישראל במאה ה-19 ובראשית המאה ה-20.' },
+      { lang: 'ערבית / אנגלית (2010–2012)', title: 'מכון RIWAQ (חלדון בשארה / סועאד עאמרי) — سجل المباني التاريخية / بيوت الريف في فلسطين', desc: 'תיעוד של מעל 50,000 מבנים היסטוריים ברמאללה, בית לחם, שכם, ג׳נין ועזה כולל תוכניות, חתכים מדידים, פרטי סיתות אבן וטיפולוגיות קמרונות.' },
+      { lang: 'גרמנית / קאנוני (1942)', title: 'Gustaf Dalman — Arbeit und Sitte in Palästina, Band VII: Das Haus', desc: 'תיעוד יסודי של שיטות הבנייה בארץ ישראל, כלי הסיתות, הכנת הטיח והסיד (שיד), ותוכניות מדודות של בתי אבן וקמרונות.' },
+      { lang: 'עברית (1985)', title: 'דוד קרויאנקר — אדריכלות בירושלים: הבנייה הערבית מחוץ לחומות', desc: 'ניתוח מקיף של עשרות בתי ליוואן ואחוזות אבן בשכונות טלביה, קטמון, בקעה ומוסררה, כולל חזיתות שלוש הקשתות, אבלק ופרטי משרביות.' },
+      { lang: 'אנגלית (1974)', title: 'Friedrich Ragette — Architecture in Lebanon (האב-טיפוס הלבנטיני)', desc: 'מחקר פרופורציונלי מדויק של בית האולם המרכזי ושלוש הקשתות (Triple-Arch) בחופי הלבנט, הגליל ועכו.' },
+      { lang: 'עברית (1987)', title: 'יזהר הירשפלד — בית המגורים הארץ-ישראלי', desc: 'מעקב היסטורי אחר שורשי בית החצר (החוש) והקמרון הצולב בארץ ישראל מהעת העתיקה ועד למסורת הבנייה הערבית.' },
+      { lang: 'ערבית / עברית (הטכניון)', title: 'פרויקט החממה החברתית בטכניון — תיעוד בתי ליוואן בחיפה ונצרת', desc: 'מחקר אדריכלי-היסטורי על בתי המעבר העירוניים (בית סלים סרוג׳י בנצרת, בית בוטאג׳י בחיפה) והשילוב בין אבן מסותתת לגג רעפים.' }
+    ];
+
+    const EXAMPLES_20 = [
+      { id: 1, name: 'וילה הארון אל-ראשיד (בית חנא בישאראת)', loc: 'טלביה, ירושלים (1926)', w: 5.0, d: 8.8, h: 4.8, wall: 0.8, stories: 2, roof: 'flat', desc: 'בית ליוואן עירוני מפואר בן שתי קומות, חזית שלוש קשתות מעוטרת באבני אבלק ומעקה גג אבן מסותת.' },
+      { id: 2, name: 'בית משפחת ח׳ורי', loc: 'טלביה, ירושלים (1923)', w: 4.6, d: 7.8, h: 4.5, wall: 0.75, stories: 1, roof: 'tile', desc: 'בית ליוואן חד-קומתי קלאסי על מסד מוגבה, אולם מרכזי ושני אגפי מגורים משני צדדיו עם גג רעפי מרסיי.' },
+      { id: 3, name: 'וילה קונסטנטין סלאמה', loc: 'טלביה, ירושלים (1930)', w: 5.2, d: 9.2, h: 5.0, wall: 0.8, stories: 2, roof: 'flat', desc: 'מודל מתקדם של האולם המרכזי העירוני, קומת קמרונות תחתונה, חדר מדרגות חיצוני ושילוב אבן גיר קשה.' },
+      { id: 4, name: 'בית אל-דיבעי (دار الدباعي)', loc: 'העיר העתיקה רמאללה', w: 4.4, d: 8.0, h: 4.4, wall: 0.8, stories: 2, roof: 'tile', desc: 'שוחזר ע"י ריוואק; מרתף קמרונות וקומת מגורים בשיטת ליוואן אלגנטית למשפחות אמידות.' },
+      { id: 5, name: 'בית סלים סרוג׳י', loc: 'נצרת (1930)', w: 4.8, d: 8.4, h: 4.6, wall: 0.7, stories: 2, roof: 'tile', desc: 'מבנה דו-קומתי גלילי המשלב קומת קרקע באבן עבה כפולה, דרג חיצוני ואולם ליוואן עליון.' },
+      { id: 6, name: 'דאר מוסלם (Dar Musallam)', loc: 'בית לחם העתיקה', w: 4.2, d: 7.4, h: 4.3, wall: 0.85, stories: 2, roof: 'flat', desc: 'אדריכלות עירונית הררית צפופה סביב חוש פנימי, קמרונות צולבים עמוקים ועיבוד אבן בידי סתתי בית לחם.' },
+      { id: 7, name: 'דאר מֻשַוְשַר (دار مشوشر)', loc: 'אל-בירה', w: 4.3, d: 7.2, h: 4.2, wall: 0.8, stories: 1, roof: 'flat', desc: 'מופיע בסדרת ריוואק כדגם מופת של בית ליוואן: אולם מרכזי מקומר הנפתח לחצר ושני חדרים צדדיים.' },
+      { id: 8, name: 'בית משפחת בוטאג׳י', loc: 'חיפה (סוף המאה ה-19)', w: 4.9, d: 8.6, h: 4.9, wall: 0.75, stories: 2, roof: 'tile', desc: 'בית בורגני חיפאי משוכלל המדגים מעבר מליוואן מסורתי לווילת עיר חופית עם מפתחי קשתות גבוהים.' },
+      { id: 9, name: 'דאר סלים גנאים', loc: 'רמאללה', w: 4.5, d: 7.8, h: 4.4, wall: 0.75, stories: 2, roof: 'tile', desc: 'תוכנית תלת-מרחבית סימטרית עם חזית מזרחית של שלוש קשתות וחלונות קמריה מעל הקשת המרכזית.' },
+      { id: 10, name: 'בית סכאכיני (קטמון)', loc: 'קטמון, ירושלים', w: 4.7, d: 8.2, h: 4.6, wall: 0.75, stories: 2, roof: 'flat', desc: 'מעון משפחת הסופר ח׳ליל א-סכאכיני: חצר מרוצפת, מרפסת קשתות מרכזית ותקרות גבוהות לאוורור פסיבי.' },
+      { id: 11, name: 'אחוזת באהג׳י (אל-בהג׳ה)', loc: 'עכו (1870)', w: 5.5, d: 9.8, h: 5.4, wall: 0.85, stories: 2, roof: 'tile', desc: 'שיא האדריכלות העות׳מאנית במישור החוף: מנסרה עירונית-חקלאית בעלת אולם מרכזי עצום ורִיוואק היקפי.' },
+      { id: 12, name: 'בית עארף אל-עוואד אבו אל-רוב', loc: 'ג׳לבון (אזור ג׳נין)', w: 4.0, d: 6.8, h: 4.1, wall: 0.85, stories: 1, roof: 'flat', desc: 'בית קנטארה וליוואן כפרי טיפוסי מאבן גיר מקומית, עם חלוקת פנים פונקציונלית וגג שטוח.' },
+      { id: 13, name: 'מצודת/דאר ח׳פש (قلعة الخفش)', loc: 'מרדא (סלפית)', w: 4.4, d: 7.6, h: 4.4, wall: 0.9, stories: 2, roof: 'flat', desc: 'דגם "קריית כורסי", קומת אחסון תחתונה מבוצרת עם קמרונות חביתיים וליוואן מגורים עליון.' },
+      { id: 14, name: 'דאר אל-סקה (دار السقا)', loc: 'שג׳עייה, עזה (המאה ה-17–19)', w: 4.6, d: 8.2, h: 4.6, wall: 0.75, stories: 1, roof: 'flat', desc: 'בית חצר עזתי היסטורי מאבן כורכר, איוואן מרכזי מקומר הנפתח לחצר הפנימית ועבודת עץ משרבייה.' },
+      { id: 15, name: 'דאר בסיסו (دار بسيسو)', loc: 'עזה העתיקה', w: 4.5, d: 8.0, h: 4.5, wall: 0.8, stories: 1, roof: 'flat', desc: 'מוצג בספרות המקצועית כדוגמה מובהקת ל"בית האיוואן": אולם קבלת פנים פתוח אל החצר הפנימית.' },
+      { id: 16, name: 'בית חוסייני (دار الحسيني)', loc: 'עין סיניא', w: 4.4, d: 7.6, h: 4.3, wall: 0.8, stories: 2, roof: 'flat', desc: 'אחוזת כפר מרשימה המתועדת בארכיון ריוואק; מדרגות אבן חיצוניות ומרצפות בדגם גיאומטרי.' },
+      { id: 17, name: 'דאר נמאר / עבד אל-האדי', loc: 'שכם העתיקה', w: 5.0, d: 9.0, h: 5.1, wall: 0.9, stories: 2, roof: 'flat', desc: 'מבנה אבן רב-קומתי צפוף בקסבה של שכם עם איוואנים קדומים וקשתות מחודדות מסיביות.' },
+      { id: 18, name: 'בית פאשא / הליוואן של שוכרי', loc: 'יפו (עג׳מי)', w: 4.8, d: 8.4, h: 4.8, wall: 0.65, stories: 2, roof: 'tile', desc: 'בנייה יפואית באבן כורכר מטויחת, עמודי שיש דקים בשלישייה, מפרץ חצר וגג רעפים משופע.' },
+      { id: 19, name: 'בית משפחת חווא (Hawwa)', loc: 'עכו העתיקה / הגליל', w: 4.7, d: 8.2, h: 4.7, wall: 0.75, stories: 2, roof: 'flat', desc: 'מבנה סוחרים גלילי המשלב קשתות אווריריות הפונות לרוח הים המערבית ואולם מרכזי גבוה.' },
+      { id: 20, name: 'בית הליוואן בשכונת בקעה', loc: 'בקעה, ירושלים', w: 4.2, d: 7.2, h: 4.3, wall: 0.7, stories: 1, roof: 'tile', desc: 'בית משפחתי עם כניסה ישירה ממדרגות החצר אל ליוואן פתוח, חלונות זוגיים ורוזטת אוורור עגולה.' }
+    ];
+
+    // =========================================================
+    // 2. THREE.JS PARAMETERS & HIGH-CRAFT PROCEDURAL TEXTURES
+    // =========================================================
+    const params = {
+      liwanW: 4.4,
+      depth: 7.6,
+      height: 4.5,
+      wallT: 0.75,
+      stories: 2,
+      roofType: 'flat',
+      explode: 0,
+      renderMode: 'realistic', // 'realistic' | 'clay'
+      sunTime: 'sunset',       // 'noon' | 'sunset' | 'night'
+      viewMode: '3d',
+      showMatAnno: true,
+      showDimAnno: true,
+      layers: { roof: true, vaults: true, arcade: true, walls: true, ground: true, site: true }
+    };
+
+    let scene, perspCam, orthoCam, activeCam, renderer, controls;
+    let sunLight, hemiLight, fillLight, lanternLight;
+    let houseRoot = new THREE.Group();
+    let groups = {};
+    let clipPlanes = [];
+    let annoAnchors = [];
+    let tex = {};
+
+    function buildTextures() {
+      // 1. Jerusalem Honey Limestone + Bump Map (512x512)
+      const cDiff = document.createElement('canvas'); cDiff.width = 512; cDiff.height = 512;
+      const cBump = document.createElement('canvas'); cBump.width = 512; cBump.height = 512;
+      const dCtx = cDiff.getContext('2d');
+      const bCtx = cBump.getContext('2d');
+
+      dCtx.fillStyle = '#B8A283'; dCtx.fillRect(0,0,512,512); // mortar
+      bCtx.fillStyle = '#383838'; bCtx.fillRect(0,0,512,512); // recessed mortar
+
+      const rows = 9, cols = 4;
+      const rh = 512 / rows, cw = 512 / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (cw / 2);
+        for (let c = -1; c <= cols; c++) {
+          const x = c * cw + off, y = r * rh;
+          const v = 212 + Math.floor(Math.random() * 24);
+          const warm = Math.floor(Math.random() * 14);
+          dCtx.fillStyle = `rgb(${v + warm}, ${v - 10}, ${v - 34})`;
+          dCtx.fillRect(x + 2.5, y + 2.5, cw - 5, rh - 5);
+
+          // Chiselled bossage border & relief in bump map
+          bCtx.fillStyle = '#B5B5B5';
+          bCtx.fillRect(x + 2.5, y + 2.5, cw - 5, rh - 5);
+          bCtx.fillStyle = '#E0E0E0';
+          bCtx.fillRect(x + 7, y + 7, cw - 14, rh - 14);
+
+          // Stone grain pits
+          for (let k = 0; k < 45; k++) {
+            const px = x + 4 + Math.random()*(cw-8);
+            const py = y + 4 + Math.random()*(rh-8);
+            dCtx.fillStyle = Math.random() > 0.5 ? 'rgba(95,70,45,0.16)' : 'rgba(255,245,225,0.18)';
+            dCtx.fillRect(px, py, 2.5, 2);
+            bCtx.fillStyle = 'rgba(130,130,130,0.4)';
+            bCtx.fillRect(px, py, 2.5, 2);
+          }
+        }
+      }
+      const texStone = new THREE.CanvasTexture(cDiff);
+      const texStoneBump = new THREE.CanvasTexture(cBump);
+      texStone.encoding = THREE.sRGBEncoding;
+      [texStone, texStoneBump].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.4, 2.0); });
+
+      // 2. Rose-Terracotta Ablaq Stone (אבן אדומה מסותתת)
+      const cRed = document.createElement('canvas'); cRed.width = 256; cRed.height = 256;
+      const rCtx = cRed.getContext('2d');
+      rCtx.fillStyle = '#A8563E'; rCtx.fillRect(0,0,256,256);
+      for (let i = 0; i < 400; i++) {
+        rCtx.fillStyle = Math.random() > 0.5 ? 'rgba(70,25,15,0.18)' : 'rgba(235,175,145,0.16)';
+        rCtx.fillRect(Math.random()*256, Math.random()*256, 3, 2);
+      }
+      const texRedStone = new THREE.CanvasTexture(cRed);
+      texRedStone.encoding = THREE.sRGBEncoding;
+
+      // 3. Ottoman Carpet Tile Floor (מרצפות שטיח מצוירות)
+      const cTile = document.createElement('canvas'); cTile.width = 256; cTile.height = 256;
+      const tCtx = cTile.getContext('2d');
+      tCtx.fillStyle = '#EADBC2'; tCtx.fillRect(0,0,256,256);
+      tCtx.strokeStyle = '#3B2518'; tCtx.lineWidth = 7; tCtx.strokeRect(7,7,242,242);
+      tCtx.save(); tCtx.translate(128,128);
+      for (let i = 0; i < 4; i++) {
+        tCtx.rotate(Math.PI / 4);
+        tCtx.fillStyle = i % 2 === 0 ? '#243C54' : '#963E26';
+        tCtx.fillRect(-52,-52,104,104);
+      }
+      tCtx.fillStyle = '#C9963B';
+      tCtx.beginPath(); tCtx.arc(0,0,26,0,Math.PI*2); tCtx.fill();
+      tCtx.fillStyle = '#EADBC2';
+      tCtx.beginPath(); tCtx.arc(0,0,12,0,Math.PI*2); tCtx.fill();
+      tCtx.restore();
+      const texTile = new THREE.CanvasTexture(cTile);
+      texTile.encoding = THREE.sRGBEncoding;
+      texTile.wrapS = texTile.wrapT = THREE.RepeatWrapping; texTile.repeat.set(9, 7);
+
+      // 4. Mashrabiya Carved Cedar Lattice (משרבייה)
+      const cMash = document.createElement('canvas'); cMash.width = 256; cMash.height = 256;
+      const mCtx = cMash.getContext('2d');
+      mCtx.fillStyle = '#361E11'; mCtx.fillRect(0,0,256,256);
+      mCtx.strokeStyle = '#5C3822'; mCtx.lineWidth = 8;
+      for (let i = -256; i < 512; i += 28) {
+        mCtx.beginPath(); mCtx.moveTo(i, 0); mCtx.lineTo(i + 256, 256); mCtx.stroke();
+        mCtx.beginPath(); mCtx.moveTo(i, 256); mCtx.lineTo(i + 256, 0); mCtx.stroke();
+      }
+      mCtx.strokeStyle = '#2B170D'; mCtx.lineWidth = 14; mCtx.strokeRect(0,0,256,256);
+      const texMash = new THREE.CanvasTexture(cMash);
+      texMash.encoding = THREE.sRGBEncoding;
+
+      // 5. Pierced Terracotta Parapet Screen (מעקה חרס מנוקב מסורתי)
+      const cPar = document.createElement('canvas'); cPar.width = 128; cPar.height = 128;
+      const pCtx = cPar.getContext('2d');
+      pCtx.clearRect(0,0,128,128);
+      pCtx.fillStyle = '#D5BC96';
+      pCtx.fillRect(0,0,128,18); pCtx.fillRect(0,110,128,18);
+      pCtx.fillRect(0,0,18,128); pCtx.fillRect(110,0,18,128);
+      pCtx.strokeStyle = '#C98A63'; pCtx.lineWidth = 14;
+      pCtx.beginPath(); pCtx.moveTo(14,14); pCtx.lineTo(114,114); pCtx.stroke();
+      pCtx.beginPath(); pCtx.moveTo(114,14); pCtx.lineTo(14,114); pCtx.stroke();
+      pCtx.strokeStyle = '#D5BC96'; pCtx.lineWidth = 10;
+      pCtx.beginPath(); pCtx.arc(64,64,26,0,Math.PI*2); pCtx.stroke();
+      const texParapet = new THREE.CanvasTexture(cPar);
+      texParapet.encoding = THREE.sRGBEncoding;
+      texParapet.wrapS = texParapet.wrapT = THREE.RepeatWrapping; texParapet.repeat.set(6, 1);
+
+      // 6. Marseille Terracotta Roof Tiles + Bump
+      const cRoof = document.createElement('canvas'); cRoof.width = 256; cRoof.height = 256;
+      const rfCtx = cRoof.getContext('2d');
+      rfCtx.fillStyle = '#9C3E24'; rfCtx.fillRect(0,0,256,256);
+      for (let x = 0; x < 256; x += 28) {
+        const g = rfCtx.createLinearGradient(x, 0, x + 28, 0);
+        g.addColorStop(0, '#6E2714'); g.addColorStop(0.45, '#BA5032'); g.addColorStop(1, '#6E2714');
+        rfCtx.fillStyle = g; rfCtx.fillRect(x, 0, 28, 256);
+      }
+      for (let y = 0; y < 256; y += 38) {
+        rfCtx.fillStyle = 'rgba(35,10,4,0.34)'; rfCtx.fillRect(0, y, 256, 4);
+      }
+      const texRoof = new THREE.CanvasTexture(cRoof);
+      texRoof.encoding = THREE.sRGBEncoding;
+      texRoof.wrapS = texRoof.wrapT = THREE.RepeatWrapping; texRoof.repeat.set(6, 3);
+
+      // 7. Courtyard Flagstone + Mossy Crevices
+      const cCourt = document.createElement('canvas'); cCourt.width = 512; cCourt.height = 512;
+      const ctCtx = cCourt.getContext('2d');
+      ctCtx.fillStyle = '#8F7D63'; ctCtx.fillRect(0,0,512,512);
+      for (let y = 0; y < 512; y += 64) {
+        for (let x = 0; x < 512; x += 64) {
+          const s = 185 + Math.floor(Math.random() * 24);
+          ctCtx.fillStyle = `rgb(${s}, ${s-16}, ${s-36})`;
+          ctCtx.fillRect(x + 2, y + 2, 60, 60);
+        }
+      }
+      const texCourt = new THREE.CanvasTexture(cCourt);
+      texCourt.encoding = THREE.sRGBEncoding;
+      texCourt.wrapS = texCourt.wrapT = THREE.RepeatWrapping; texCourt.repeat.set(6, 4);
+
+      tex = { texStone, texStoneBump, texRedStone, texTile, texMash, texParapet, texRoof, texCourt };
+    }
+
+    function getMats() {
+      const isClay = params.renderMode === 'clay';
+      const common = { clippingPlanes: clipPlanes, side: THREE.DoubleSide };
+
+      if (isClay) {
+        return {
+          stone: new THREE.MeshStandardMaterial({ color: 0xEFE4CE, roughness: 0.9, ...common }),
+          stoneDark: new THREE.MeshStandardMaterial({ color: 0xD8C7AB, roughness: 0.9, ...common }),
+          ablaqRed: new THREE.MeshStandardMaterial({ color: 0xC49F82, roughness: 0.88, ...common }),
+          marble: new THREE.MeshStandardMaterial({ color: 0xF7EFE0, roughness: 0.7, ...common }),
+          tileFloor: new THREE.MeshStandardMaterial({ color: 0xE4D6BE, roughness: 0.85, ...common }),
+          wood: new THREE.MeshStandardMaterial({ color: 0x9F8365, roughness: 0.85, ...common }),
+          glass: new THREE.MeshStandardMaterial({ color: 0x5C4838, roughness: 0.5, ...common }),
+          parapet: new THREE.MeshStandardMaterial({ color: 0xE2D3B9, roughness: 0.9, ...common }),
+          roof: new THREE.MeshStandardMaterial({ color: 0xCFB79B, roughness: 0.88, ...common }),
+          court: new THREE.MeshStandardMaterial({ color: 0xE2D4BA, roughness: 0.92, ...common }),
+          brass: new THREE.MeshStandardMaterial({ color: 0x9C7A4C, roughness: 0.6, ...common }),
+          clayPot: new THREE.MeshStandardMaterial({ color: 0xC6A989, roughness: 0.85, ...common }),
+          foliage: new THREE.MeshStandardMaterial({ color: 0xC2B69B, roughness: 0.9, ...common }),
+          lanternGlow: new THREE.MeshBasicMaterial({ color: 0xFFE3B3, ...common })
+        };
+      }
+
+      return {
+        stone: new THREE.MeshStandardMaterial({
+          map: tex.texStone, bumpMap: tex.texStoneBump, bumpScale: 0.045,
+          color: 0xF6EBDC, roughness: 0.84, ...common
+        }),
+        stoneDark: new THREE.MeshStandardMaterial({
+          map: tex.texStone, bumpMap: tex.texStoneBump, bumpScale: 0.055,
+          color: 0xD2BE9E, roughness: 0.88, ...common
+        }),
+        ablaqRed: new THREE.MeshStandardMaterial({
+          map: tex.texRedStone, bumpMap: tex.texStoneBump, bumpScale: 0.035,
+          color: 0xDDA08B, roughness: 0.78, ...common
+        }),
+        marble: new THREE.MeshStandardMaterial({ color: 0xF4EDE1, roughness: 0.28, metalness: 0.06, ...common }),
+        tileFloor: new THREE.MeshStandardMaterial({ map: tex.texTile, roughness: 0.42, ...common }),
+        wood: new THREE.MeshStandardMaterial({ map: tex.texMash, color: 0x8F5E3B, roughness: 0.72, ...common }),
+        glass: new THREE.MeshStandardMaterial({ color: 0x1A2229, roughness: 0.12, metalness: 0.35, ...common }),
+        parapet: new THREE.MeshStandardMaterial({
+          map: tex.texParapet, transparent: true, alphaTest: 0.45, roughness: 0.85, ...common
+        }),
+        roof: new THREE.MeshStandardMaterial({ map: tex.texRoof, roughness: 0.68, ...common }),
+        court: new THREE.MeshStandardMaterial({ map: tex.texCourt, bumpMap: tex.texStoneBump, bumpScale: 0.02, roughness: 0.9, ...common }),
+        brass: new THREE.MeshStandardMaterial({ color: 0xB88635, roughness: 0.35, metalness: 0.7, ...common }),
+        clayPot: new THREE.MeshStandardMaterial({ color: 0xA85234, roughness: 0.78, ...common }),
+        foliage: new THREE.MeshStandardMaterial({ color: 0x4E6139, roughness: 0.88, ...common }),
+        lanternGlow: new THREE.MeshBasicMaterial({ color: 0xFFC56B, ...common })
+      };
+    }
+
+    function initThree() {
+      buildTextures();
+      const container = document.getElementById('canvasContainer');
+      const w = container.clientWidth, h = container.clientHeight;
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xDFCBB0, 0.012);
+
+      perspCam = new THREE.PerspectiveCamera(40, w / h, 0.1, 200);
+      perspCam.position.set(14.5, 10.5, 18.0);
+
+      const aspect = w / h, fr = 13.5;
+      orthoCam = new THREE.OrthographicCamera(-fr * aspect, fr * aspect, fr, -fr, 0.1, 200);
+      activeCam = perspCam;
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.localClippingEnabled = true;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(activeCam, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.target.set(0, 3.2, 0);
+
+      // Lighting Setup
+      hemiLight = new THREE.HemisphereLight(0xFBEED7, 0x7A5C3E, 0.72);
+      scene.add(hemiLight);
+
+      sunLight = new THREE.DirectionalLight(0xFFE1B0, 1.45);
+      sunLight.position.set(18, 17, 15);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 2;
+      sunLight.shadow.camera.far = 75;
+      const d = 19;
+      sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0004;
+      scene.add(sunLight);
+
+      fillLight = new THREE.DirectionalLight(0xB8CBE0, 0.28);
+      fillLight.position.set(-16, 10, -14);
+      scene.add(fillLight);
+
+      lanternLight = new THREE.PointLight(0xFFA94D, 1.2, 12, 1.8);
+      scene.add(lanternLight);
+
+      // Subtle Mediterranean Earth Ground Plane outside houseRoot
+      const earthGeo = new THREE.CircleGeometry(75, 48);
+      earthGeo.rotateX(-Math.PI / 2);
+      const earthMat = new THREE.MeshStandardMaterial({ color: 0xC6AF8B, roughness: 0.96 });
+      const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+      earthMesh.position.y = -0.05;
+      earthMesh.receiveShadow = true;
+      earthMesh.name = 'earthTerrain';
+      scene.add(earthMesh);
+
+      scene.add(houseRoot);
+      applySunTime();
+      rebuildHouse();
+      window.addEventListener('resize', onResize);
+      animate();
+    }
+
+    function addMesh(parent, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, rz);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      if (params.renderMode === 'clay') {
+        const edges = new THREE.EdgesGeometry(geo, 22);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({
+          color: 0x3A2416, opacity: 0.55, transparent: true, clippingPlanes: clipPlanes
+        }));
+        m.add(line);
+      }
+      parent.add(m);
+      return m;
+    }
+
+    function createArchPanelGeo(panelW, panelH, archW, springH, archRise, depth) {
+      const shape = new THREE.Shape();
+      const hw = panelW / 2, aw = archW / 2;
+      shape.moveTo(-hw, 0);
+      shape.lineTo(-aw, 0);
+      shape.lineTo(-aw, springH);
+      shape.quadraticCurveTo(-aw * 0.85, springH + archRise * 0.82, 0, springH + archRise);
+      shape.quadraticCurveTo(aw * 0.85, springH + archRise * 0.82, aw, springH);
+      shape.lineTo(aw, 0);
+      shape.lineTo(hw, 0);
+      shape.lineTo(hw, panelH);
+      shape.lineTo(-hw, panelH);
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: false, curveSegments: 24 });
+      geo.translate(0, 0, -depth / 2);
+      return geo;
+    }
+
+    // Add Authentic Alternating Ablaq Stone Voussoirs (אבני ראשה) along pointed arch
+    function addAblaqVoussoirs(parent, mats, cx, baseY, zPos, archW, springH, archRise, depth) {
+      const aw = archW / 2;
+      const curveL = new THREE.QuadraticBezierCurve(
+        new THREE.Vector2(-aw, springH),
+        new THREE.Vector2(-aw * 0.85, springH + archRise * 0.82),
+        new THREE.Vector2(0, springH + archRise)
+      );
+      const steps = 6;
+      for (let side of [-1, 1]) {
+        for (let i = 0; i < steps; i++) {
+          const t = (i + 0.35) / (steps + 0.2);
+          const pt = curveL.getPoint(t);
+          const tan = curveL.getTangent(t);
+          const angle = Math.atan2(tan.y, tan.x);
+          const isRed = i % 2 === 0;
+          const vGeo = new THREE.BoxGeometry(0.14, 0.22, depth + 0.05);
+          const vx = cx + side * (-pt.x);
+          const vy = baseY + pt.y;
+          const rotZ = side === -1 ? angle - Math.PI / 2 : -(angle - Math.PI / 2);
+          addMesh(parent, vGeo, isRed ? mats.ablaqRed : mats.stone, vx, vy, zPos, 0, 0, rotZ);
+        }
+      }
+      // Carved Central Keystone (אבן ראשה מרכזית)
+      const kGeo = new THREE.BoxGeometry(0.17, 0.28, depth + 0.08);
+      addMesh(parent, kGeo, mats.ablaqRed, cx, baseY + springH + archRise + 0.04, zPos);
+    }
+
+    // Lathe Turned Classical Marble Column
+    function addTurnedColumn(parent, mats, x, baseY, z, colH) {
+      // Octagonal plinth
+      addMesh(parent, new THREE.CylinderGeometry(0.24, 0.27, 0.22, 8), mats.marble, x, baseY + 0.11, z);
+      // Attic torus base
+      addMesh(parent, new THREE.TorusGeometry(0.17, 0.045, 8, 16), mats.marble, x, baseY + 0.24, z, Math.PI/2, 0, 0);
+      // Tapered shaft
+      const shaftH = colH - 0.62;
+      addMesh(parent, new THREE.CylinderGeometry(0.125, 0.155, shaftH, 20), mats.marble, x, baseY + 0.26 + shaftH/2, z);
+      // Necking ring
+      addMesh(parent, new THREE.TorusGeometry(0.135, 0.025, 8, 16), mats.marble, x, baseY + 0.26 + shaftH, z, Math.PI/2, 0, 0);
+      // Carved flared capital + abacus
+      addMesh(parent, new THREE.CylinderGeometry(0.23, 0.13, 0.28, 8), mats.marble, x, baseY + colH - 0.20, z);
+      addMesh(parent, new THREE.BoxGeometry(0.46, 0.09, 0.46), mats.marble, x, baseY + colH - 0.045, z);
+    }
+
+    // Lathe Terracotta Jar (חאביה / ג'רה)
+    function createClayJarGeo() {
+      const pts = [
+        new THREE.Vector2(0, 0),
+        new THREE.Vector2(0.14, 0.02),
+        new THREE.Vector2(0.28, 0.35),
+        new THREE.Vector2(0.24, 0.65),
+        new THREE.Vector2(0.11, 0.82),
+        new THREE.Vector2(0.15, 0.92),
+        new THREE.Vector2(0.12, 0.92)
+      ];
+      return new THREE.LatheGeometry(pts, 18);
+    }
+
+    // Parametric Pointed Cross-Vault (Groin Vault)
+    function createGroinVaultGeo(w, d, rise, thickness) {
+      const seg = 18;
+      const positions = [], indices = [], uvs = [];
+      const profile = (t) => rise * Math.max(0, 1 - Math.pow(Math.abs(t), 1.68));
+
+      for (let layer = 0; layer < 2; layer++) {
+        const yOff = layer * thickness;
+        for (let iz = 0; iz <= seg; iz++) {
+          const vz = (iz / seg) * 2 - 1;
+          const z = vz * (d / 2);
+          for (let ix = 0; ix <= seg; ix++) {
+            const ux = (ix / seg) * 2 - 1;
+            const x = ux * (w / 2);
+            positions.push(x, Math.max(profile(ux), profile(vz)) + yOff, z);
+            uvs.push(ix / seg, iz / seg);
+          }
+        }
+      }
+      const stride = seg + 1, topBase = stride * stride;
+      for (let iz = 0; iz < seg; iz++) {
+        for (let ix = 0; ix < seg; ix++) {
+          const a = iz * stride + ix, b = a + 1, c = a + stride, dIdx = c + 1;
+          indices.push(a, c, b, b, c, dIdx);
+          const ta = topBase + a, tb = topBase + b, tc = topBase + c, td = topBase + dIdx;
+          indices.push(ta, tb, tc, tb, td, tc);
+        }
+      }
+      for (let i = 0; i < seg; i++) {
+        const b1 = seg * stride + i, b2 = b1 + 1, t1 = topBase + b1, t2 = topBase + b2;
+        indices.push(b1, t1, b2, b2, t1, t2);
+        const bb1 = i, bb2 = i + 1, tt1 = topBase + bb1, tt2 = topBase + bb2;
+        indices.push(bb1, bb2, tt1, bb2, tt2, tt1);
+        const lb1 = i * stride, lb2 = (i + 1) * stride, lt1 = topBase + lb1, lt2 = topBase + lb2;
+        indices.push(lb1, lt1, lb2, lb2, lt1, lt2);
+        const rb1 = i * stride + seg, rb2 = (i + 1) * stride + seg, rt1 = topBase + rb1, rt2 = topBase + rb2;
+        indices.push(rb1, rb2, rt1, rb2, rt2, rt1);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createHipRoofGeo(w, d, ridgeW, h) {
+      const hw = w / 2, hd = d / 2, hr = ridgeW / 2;
+      const verts = new Float32Array([
+        -hw,0,hd, hw,0,hd, hr,h,0,  -hw,0,hd, hr,h,0, -hr,h,0,
+        hw,0,-hd, -hw,0,-hd, -hr,h,0,  hw,0,-hd, -hr,h,0, hr,h,0,
+        -hw,0,-hd, -hw,0,hd, -hr,h,0,
+        hw,0,hd, hw,0,-hd, hr,h,0
+      ]);
+      const uvs = new Float32Array([
+        0,0, 1,0, 0.8,1,  0,0, 0.8,1, 0.2,1,
+        0,0, 1,0, 0.8,1,  0,0, 0.8,1, 0.2,1,
+        0,0, 1,0, 0.5,1,  0,0, 1,0, 0.5,1
+      ]);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // =========================================================
+    // 3. BUILD COMPLETE TRADITIONAL LIWAN HOUSE
+    // =========================================================
+    function rebuildHouse() {
+      while (houseRoot.children.length) houseRoot.remove(houseRoot.children[0]);
+      annoAnchors = [];
+
+      const mats = getMats();
+      const W = params.liwanW;
+      const sideW = +(W * 0.88).toFixed(2);
+      const D = params.depth;
+      const H = params.height;
+      const tw = params.wallT;
+      const totalW = W + 2 * sideW + 4 * tw;
+      const totalD = D + 2 * tw;
+
+      const gfH = params.stories === 2 ? 3.2 : 0.65;
+      const slabT = params.stories === 2 ? 0.42 : 0;
+      const baseY = gfH + slabT;
+
+      document.getElementById('mTotalW').textContent = `${totalW.toFixed(1)} m`;
+      document.getElementById('mArea').textContent = `${Math.round(totalW * totalD)} m²`;
+      document.getElementById('mArchSpan').textContent = `${((W - 0.5) / 3).toFixed(2)} m`;
+      document.getElementById('mRatio').textContent = `1 : ${(H / W).toFixed(2)}`;
+
+      groups = {
+        site: new THREE.Group(),
+        ground: new THREE.Group(),
+        walls: new THREE.Group(),
+        arcade: new THREE.Group(),
+        vaults: new THREE.Group(),
+        roof: new THREE.Group()
+      };
+
+      // -------------------------------------------
+      // 1. COURTYARD (החוש), CISTERN WELL, JARS & OLIVE TREES
+      // -------------------------------------------
+      const courtW = totalW + 7.5;
+      const courtD = totalD + 8.5;
+      addMesh(groups.site, new THREE.BoxGeometry(courtW, 0.16, courtD), mats.court, 0, 0.08, 1.3);
+      // Courtyard perimeter stone wall with top coping stones
+      const swH = 1.15;
+      addMesh(groups.site, new THREE.BoxGeometry(0.45, swH, courtD), mats.stoneDark, -courtW/2 + 0.22, swH/2, 1.3);
+      addMesh(groups.site, new THREE.BoxGeometry(0.45, swH, courtD), mats.stoneDark, courtW/2 - 0.22, swH/2, 1.3);
+      addMesh(groups.site, new THREE.BoxGeometry(courtW * 0.36, swH, 0.45), mats.stoneDark, -courtW * 0.32, swH/2, 1.3 + courtD/2 - 0.22);
+      addMesh(groups.site, new THREE.BoxGeometry(courtW * 0.36, swH, 0.45), mats.stoneDark, courtW * 0.32, swH/2, 1.3 + courtD/2 - 0.22);
+      // Gate stone pillars
+      addMesh(groups.site, new THREE.BoxGeometry(0.6, swH + 0.35, 0.6), mats.stone, -courtW * 0.14, (swH+0.35)/2, 1.3 + courtD/2 - 0.22);
+      addMesh(groups.site, new THREE.BoxGeometry(0.6, swH + 0.35, 0.6), mats.stone, courtW * 0.14, (swH+0.35)/2, 1.3 + courtD/2 - 0.22);
+
+      // Traditional Stone Water Cistern Wellhead (באר מים) + Terracotta Jar (חאביה)
+      addMesh(groups.site, new THREE.CylinderGeometry(0.55, 0.62, 0.72, 12), mats.stoneDark, -totalW * 0.32, 0.45, D/2 + 3.4);
+      addMesh(groups.site, new THREE.TorusGeometry(0.52, 0.09, 8, 16), mats.stone, -totalW * 0.32, 0.82, D/2 + 3.4, Math.PI/2, 0, 0);
+      const jarGeo = createClayJarGeo();
+      addMesh(groups.site, jarGeo, mats.clayPot, -W/2 - 0.5, 0.16, D/2 + 2.3);
+      addMesh(groups.site, jarGeo, mats.clayPot, W/2 + 0.5, 0.16, D/2 + 2.3, 0, 0, 0).scale.set(0.78, 0.78, 0.78);
+
+      // Organic Mediterranean Olive Tree & Cypress
+      if (params.renderMode === 'realistic') {
+        const ox = -totalW/2 - 2.0, oz = D/2 + 2.2;
+        addMesh(groups.site, new THREE.CylinderGeometry(0.14, 0.24, 1.9, 10), mats.wood, ox, 0.95, oz, 0, 0, 0.08);
+        addMesh(groups.site, new THREE.CylinderGeometry(0.08, 0.13, 1.1, 8), mats.wood, ox - 0.35, 1.9, oz + 0.2, 0.3, 0, 0.45);
+        [[0, 2.7, 0, 1.05], [-0.7, 2.4, 0.35, 0.82], [0.65, 2.5, -0.3, 0.88], [0.1, 2.3, 0.65, 0.75]].forEach(([dx, dy, dz, r]) => {
+          addMesh(groups.site, new THREE.SphereGeometry(r, 12, 10), mats.foliage, ox + dx, dy, oz + dz);
+        });
+        // Tall tapered cypress
+        const cx = totalW/2 + 2.1, cz = D/2 + 1.8;
+        addMesh(groups.site, new THREE.CylinderGeometry(0.12, 0.17, 1.2, 8), mats.wood, cx, 0.6, cz);
+        addMesh(groups.site, new THREE.ConeGeometry(0.75, 4.4, 14), mats.foliage, cx, 3.2, cz);
+      }
+
+      // -------------------------------------------
+      // 2. GROUND FLOOR / MASTABA & EXTERNAL STAIRCASE
+      // -------------------------------------------
+      if (params.stories === 1) {
+        addMesh(groups.ground, new THREE.BoxGeometry(totalW + 0.7, gfH, totalD + 2.2), mats.stoneDark, 0, gfH/2, 0.8);
+        // Projecting plinth cornice molding
+        addMesh(groups.ground, new THREE.BoxGeometry(totalW + 0.85, 0.14, totalD + 2.35), mats.stone, 0, gfH - 0.05, 0.8);
+        for (let s = 0; s < 3; s++) {
+          const sh = gfH / 3;
+          addMesh(groups.ground, new THREE.BoxGeometry(W * 0.78, sh, 0.44), mats.stone, 0, sh * (s + 0.5), totalD/2 + 1.9 + (2 - s) * 0.44);
+        }
+      } else {
+        addMesh(groups.ground, new THREE.BoxGeometry(totalW, gfH, tw), mats.stoneDark, 0, gfH/2, -D/2 - tw/2);
+        addMesh(groups.ground, new THREE.BoxGeometry(tw, gfH, D), mats.stoneDark, -totalW/2 + tw/2, gfH/2, 0);
+        addMesh(groups.ground, new THREE.BoxGeometry(tw, gfH, D), mats.stoneDark, totalW/2 - tw/2, gfH/2, 0);
+        addMesh(groups.ground, new THREE.BoxGeometry(tw, gfH, D), mats.stoneDark, -W/2 - tw/2, gfH/2, 0);
+        addMesh(groups.ground, new THREE.BoxGeometry(tw, gfH, D), mats.stoneDark, W/2 + tw/2, gfH/2, 0);
+
+        // Ground Floor Front Wall with Ablaq Storage Arches & Heavy Timber Doors
+        addMesh(groups.ground, createArchPanelGeo(W, gfH, 1.85, 1.65, 0.75, tw), mats.stoneDark, 0, 0, D/2 + tw/2);
+        addAblaqVoussoirs(groups.ground, mats, 0, 0, D/2 + tw/2, 1.85, 1.65, 0.75, tw);
+        addMesh(groups.ground, new THREE.BoxGeometry(1.85, 2.35, 0.14), mats.wood, 0, 1.17, D/2 + tw/2 - 0.15);
+
+        [-1, 1].forEach(dir => {
+          const sx = dir * (W/2 + tw + sideW/2);
+          addMesh(groups.ground, createArchPanelGeo(sideW + tw*2, gfH, 1.35, 1.55, 0.55, tw), mats.stoneDark, sx, 0, D/2 + tw/2);
+          addAblaqVoussoirs(groups.ground, mats, sx, 0, D/2 + tw/2, 1.35, 1.55, 0.55, tw);
+          addMesh(groups.ground, new THREE.BoxGeometry(1.35, 2.05, 0.14), mats.wood, sx, 1.02, D/2 + tw/2 - 0.15);
+        });
+
+        // Piano Nobile Floor Slab + Carved Stringcourse Cornice
+        const balcD = 2.1;
+        addMesh(groups.ground, new THREE.BoxGeometry(totalW + 0.35, slabT, totalD + balcD), mats.stone, 0, gfH + slabT/2, balcD/2);
+        addMesh(groups.ground, new THREE.BoxGeometry(totalW + 0.5, 0.15, totalD + balcD + 0.16), mats.stoneDark, 0, gfH + slabT - 0.06, balcD/2);
+
+        // Stepped stone corbels (זיזי אבן) supporting balcony
+        for (let cx = -totalW/2 + 0.8; cx <= totalW/2 - 0.8; cx += 1.65) {
+          addMesh(groups.ground, new THREE.BoxGeometry(0.28, 0.36, 0.75), mats.stoneDark, cx, gfH - 0.15, D/2 + tw + 0.85);
+        }
+
+        // Pierced Stone/Terracotta Balcony Balustrade (מעקה סבכה)
+        const balH = 0.95;
+        const railW = totalW * 0.33;
+        [-1, 1].forEach(dir => {
+          const rx = dir * (totalW * 0.335);
+          addMesh(groups.ground, new THREE.PlaneGeometry(railW, balH), mats.parapet, rx, baseY + balH/2, totalD/2 + balcD - 0.12);
+          // Stone handrail & corner piers
+          addMesh(groups.ground, new THREE.BoxGeometry(railW + 0.2, 0.12, 0.24), mats.stone, rx, baseY + balH, totalD/2 + balcD - 0.12);
+          addMesh(groups.ground, new THREE.BoxGeometry(0.3, balH + 0.14, 0.3), mats.stone, dir * (totalW/2 - 0.12), baseY + (balH+0.14)/2, totalD/2 + balcD - 0.12);
+          addMesh(groups.ground, new THREE.BoxGeometry(0.28, balH + 0.14, 0.28), mats.stone, dir * (totalW * 0.16), baseY + (balH+0.14)/2, totalD/2 + balcD - 0.12);
+        });
+
+        // External Stone Staircase (דרג חיצוני)
+        const numSteps = 12, stepH = baseY / numSteps, stepD = 0.36;
+        const stairX = totalW / 2 - 1.25;
+        for (let i = 0; i < numSteps; i++) {
+          const sy = (i + 0.5) * stepH;
+          const sz = totalD/2 + balcD + (numSteps - i) * stepD;
+          addMesh(groups.ground, new THREE.BoxGeometry(1.55, stepH, stepD + 0.04), mats.stone, stairX, sy, sz);
+          addMesh(groups.ground, new THREE.BoxGeometry(1.48, sy, stepD), mats.stoneDark, stairX, sy / 2, sz);
+        }
+      }
+
+      // -------------------------------------------
+      // 3. MAIN LIVING LEVEL WALLS, TILE FLOOR & LANTERN
+      // -------------------------------------------
+      addMesh(groups.walls, new THREE.BoxGeometry(totalW - tw * 0.5, 0.08, totalD - tw * 0.5), mats.tileFloor, 0, baseY + 0.04, 0);
+
+      // Rear Wall with Deep-Revealed Arched Windows + Glass + Mashrabiya
+      addMesh(groups.walls, new THREE.BoxGeometry(W, 1.0, tw), mats.stone, 0, baseY + 0.5, -D/2 - tw/2);
+      addMesh(groups.walls, createArchPanelGeo(W, H - 1.0, 1.35, 1.4, 0.65, tw), mats.stone, 0, baseY + 1.0, -D/2 - tw/2);
+      addAblaqVoussoirs(groups.walls, mats, 0, baseY + 1.0, -D/2 - tw/2, 1.35, 1.4, 0.65, tw);
+      addMesh(groups.walls, new THREE.BoxGeometry(1.3, 1.9, 0.06), mats.glass, 0, baseY + 1.95, -D/2 - tw/2);
+      addMesh(groups.walls, new THREE.BoxGeometry(1.3, 1.9, 0.09), mats.wood, 0, baseY + 1.95, -D/2 - tw/2 + 0.06);
+
+      [-1, 1].forEach(dir => {
+        const cx = dir * (W/2 + tw + sideW/2);
+        addMesh(groups.walls, new THREE.BoxGeometry(sideW + tw*2, 1.0, tw), mats.stone, cx, baseY + 0.5, -D/2 - tw/2);
+        addMesh(groups.walls, createArchPanelGeo(sideW + tw*2, H - 1.0, 1.15, 1.3, 0.5, tw), mats.stone, cx, baseY + 1.0, -D/2 - tw/2);
+        addMesh(groups.walls, new THREE.BoxGeometry(1.1, 1.7, 0.08), mats.wood, cx, baseY + 1.85, -D/2 - tw/2);
+
+        // Outer side walls
+        const wx = dir * (totalW/2 - tw/2);
+        addMesh(groups.walls, new THREE.BoxGeometry(tw, 1.0, D), mats.stone, wx, baseY + 0.5, 0);
+        addMesh(groups.walls, createArchPanelGeo(D, H - 1.0, 1.3, 1.4, 0.6, tw), mats.stone, wx, baseY + 1.0, 0, 0, Math.PI/2, 0);
+        addMesh(groups.walls, new THREE.BoxGeometry(0.08, 1.7, 1.25), mats.wood, wx, baseY + 1.85, 0);
+
+        // Interior Dividing Walls with Arched Connecting Doors
+        const ix = dir * (W/2 + tw/2);
+        addMesh(groups.walls, createArchPanelGeo(D, H, 1.25, 2.0, 0.6, tw), mats.stone, ix, baseY, 0, 0, Math.PI/2, 0);
+        addMesh(groups.walls, new THREE.BoxGeometry(0.08, 2.1, 1.1), mats.wood, ix - dir * 0.15, baseY + 1.05, 0.35, 0, dir * 0.35, 0);
+      });
+
+      // Traditional Hanging Brass Lantern (פאנוס) inside the Liwan
+      const lantY = baseY + H * 0.68;
+      addMesh(groups.walls, new THREE.CylinderGeometry(0.015, 0.015, H * 0.32, 6), mats.brass, 0, lantY + H*0.16, 0.4);
+      addMesh(groups.walls, new THREE.CylinderGeometry(0.14, 0.09, 0.32, 6), mats.lanternGlow, 0, lantY, 0.4);
+      addMesh(groups.walls, new THREE.ConeGeometry(0.18, 0.15, 6), mats.brass, 0, lantY + 0.21, 0.4);
+      lanternLight.position.set(0, lantY, 0.4);
+
+      // -------------------------------------------
+      // 4. TRIPLE-ARCH FACADE WITH ABLAQ VOUSSOIRS & COLUMNS
+      // -------------------------------------------
+      const facadeZ = D/2 + tw/2;
+      const colSpan = W / 3;
+      const colH = H * 0.56;
+      const archRise = H * 0.24;
+
+      // Two Turned Marble Columns
+      addTurnedColumn(groups.arcade, mats, -colSpan/2, baseY, facadeZ, colH);
+      addTurnedColumn(groups.arcade, mats, colSpan/2, baseY, facadeZ, colH);
+
+      // Three Pointed Arches + Radial Ablaq Arch Stones
+      [-colSpan, 0, colSpan].forEach((ax, idx) => {
+        const aw = idx === 1 ? colSpan - 0.26 : colSpan - 0.28;
+        const archPanel = createArchPanelGeo(colSpan, H, aw, colH, archRise, tw * 0.72);
+        addMesh(groups.arcade, archPanel, mats.stone, ax, baseY, facadeZ);
+        addAblaqVoussoirs(groups.arcade, mats, ax, baseY, facadeZ, aw, colH, archRise, tw * 0.72);
+      });
+
+      // Carved Stone Oculus / Shamsiyya Rose Window (קמריה)
+      const oculusY = baseY + colH + archRise + (H - (colH + archRise)) * 0.48;
+      if (oculusY + 0.3 < baseY + H) {
+        addMesh(groups.arcade, new THREE.TorusGeometry(0.30, 0.065, 10, 24), mats.ablaqRed, 0, oculusY, facadeZ + tw * 0.36);
+        addMesh(groups.arcade, new THREE.TorusGeometry(0.22, 0.03, 8, 8), mats.brass, 0, oculusY, facadeZ + tw * 0.37);
+        // Star cross lattice inside oculus
+        addMesh(groups.arcade, new THREE.BoxGeometry(0.42, 0.035, 0.04), mats.brass, 0, oculusY, facadeZ + tw * 0.37, 0, 0, Math.PI/4);
+        addMesh(groups.arcade, new THREE.BoxGeometry(0.42, 0.035, 0.04), mats.brass, 0, oculusY, facadeZ + tw * 0.37, 0, 0, -Math.PI/4);
+      }
+
+      // Flanking Side Rooms Front Facades with Twin Mullioned Windows & Ablaq
+      [-1, 1].forEach(dir => {
+        const sx = dir * (W/2 + tw + sideW/2);
+        const winW = Math.min(1.6, sideW * 0.54);
+        addMesh(groups.arcade, new THREE.BoxGeometry(sideW + tw*2, 0.95, tw), mats.stone, sx, baseY + 0.475, facadeZ);
+        addMesh(groups.arcade, createArchPanelGeo(sideW + tw*2, H - 0.95, winW, 1.45, 0.6, tw), mats.stone, sx, baseY + 0.95, facadeZ);
+        addAblaqVoussoirs(groups.arcade, mats, sx, baseY + 0.95, facadeZ, winW, 1.45, 0.6, tw);
+        // Projecting carved window sill
+        addMesh(groups.arcade, new THREE.BoxGeometry(winW + 0.35, 0.12, tw + 0.18), mats.stoneDark, sx, baseY + 0.95, facadeZ + 0.05);
+        // Central marble mullion colonnette
+        addMesh(groups.arcade, new THREE.CylinderGeometry(0.06, 0.07, 1.75, 12), mats.marble, sx, baseY + 1.82, facadeZ + 0.08);
+        // Dark glass + Mashrabiya screen
+        addMesh(groups.arcade, new THREE.BoxGeometry(winW - 0.05, 1.75, 0.05), mats.glass, sx, baseY + 1.82, facadeZ - 0.12);
+        addMesh(groups.arcade, new THREE.BoxGeometry(winW - 0.05, 1.55, 0.07), mats.wood, sx, baseY + 1.72, facadeZ - 0.05);
+      });
+
+      // -------------------------------------------
+      // 5. CROSS-VAULTS (קמרונות צולבים)
+      // -------------------------------------------
+      const vaultSpringY = baseY + H * 0.66;
+      const vaultRise = H * 0.34;
+      const vaultThick = 0.24;
+
+      addMesh(groups.vaults, createGroinVaultGeo(W, D, vaultRise, vaultThick), mats.stone, 0, vaultSpringY, 0);
+      const vSide = createGroinVaultGeo(sideW, D, vaultRise * 0.92, vaultThick);
+      addMesh(groups.vaults, vSide, mats.stone, -W/2 - tw - sideW/2, vaultSpringY, 0);
+      addMesh(groups.vaults, vSide, mats.stone, W/2 + tw + sideW/2, vaultSpringY, 0);
+      addMesh(groups.vaults, new THREE.BoxGeometry(totalW, 0.18, totalD), mats.stoneDark, 0, baseY + H + 0.12, 0);
+
+      // -------------------------------------------
+      // 6. ROOF SYSTEM (PIERCED PARAPET vs MARSEILLE TILES)
+      // -------------------------------------------
+      const roofBaseY = baseY + H + 0.22;
+      // Stepped Stone Roof Cornice (כרכוב עליון)
+      addMesh(groups.roof, new THREE.BoxGeometry(totalW + 0.38, 0.18, totalD + 0.38), mats.stoneDark, 0, roofBaseY - 0.04, 0);
+
+      if (params.roofType === 'flat') {
+        const pH = 0.80;
+        // Pierced decorative parapet along front & sides + corner stone piers
+        addMesh(groups.roof, new THREE.PlaneGeometry(totalW - 0.4, pH), mats.parapet, 0, roofBaseY + pH/2, totalD/2 - 0.12);
+        addMesh(groups.roof, new THREE.BoxGeometry(totalW, 0.12, 0.26), mats.stone, 0, roofBaseY + pH, totalD/2 - 0.12);
+
+        addMesh(groups.roof, new THREE.BoxGeometry(totalW, pH, 0.28), mats.stone, 0, roofBaseY + pH/2, -totalD/2 + 0.14);
+        addMesh(groups.roof, new THREE.BoxGeometry(0.28, pH, totalD), mats.stone, -totalW/2 + 0.14, roofBaseY + pH/2, 0);
+        addMesh(groups.roof, new THREE.BoxGeometry(0.28, pH, totalD), mats.stone, totalW/2 - 0.14, roofBaseY + pH/2, 0);
+        // Corner & divider masonry piers
+        [-totalW/2 + 0.15, -W/2 - tw/2, W/2 + tw/2, totalW/2 - 0.15].forEach(px => {
+          addMesh(groups.roof, new THREE.BoxGeometry(0.36, pH + 0.16, 0.36), mats.stone, px, roofBaseY + (pH+0.16)/2, totalD/2 - 0.14);
+        });
+        // Carved Stone Water Spouts (מזרב)
+        [-W/2, W/2].forEach(gx => {
+          addMesh(groups.roof, new THREE.BoxGeometry(0.22, 0.14, 0.72), mats.stoneDark, gx, roofBaseY + 0.1, totalD/2 + 0.22);
+        });
+      } else {
+        const roofH = 2.15, rw = totalW + 0.75, rd = totalD + 0.75;
+        const ridgeW = Math.max(2.0, rw - rd * 0.75);
+        addMesh(groups.roof, createHipRoofGeo(rw, rd, ridgeW, roofH), mats.roof, 0, roofBaseY, 0);
+        addMesh(groups.roof, new THREE.BoxGeometry(rw, 0.16, rd), mats.wood, 0, roofBaseY - 0.04, 0);
+      }
+
+      Object.values(groups).forEach(g => houseRoot.add(g));
+      applyLayerVisibility();
+      applyExplodeOffsets();
+      applySectionCut();
+
+      // Annotations
+      annoAnchors = [
+        {
+          type: 'mat', title: 'שלוש הקשתות ואבני אבלק', arab: 'العقود الثلاثية وأحجار الأبلق',
+          desc: 'חזית הליוואן הלבנטינית המזוהה ביותר: שלוש קשתות מחודדות מוקפות באבני אבלק (שחור/אדום ולבן לסירוגין), הנישאות על שני עמודי שיש חרוטים.',
+          group: 'arcade', pos: new THREE.Vector3(0, baseY + colH + 0.45, facadeZ + 0.45)
+        },
+        {
+          type: 'mat', title: 'קמרון צולב (Cross-Vault)', arab: 'العقد المتصالب',
+          desc: 'תקרת אבן קשתית מהצטלבות שני קמרונות, המעבירה עומסים לפינות ויוצרת חלל אוורירי וקריר בקיץ.',
+          group: 'vaults', pos: new THREE.Vector3(0, vaultSpringY + vaultRise + 0.25, 0)
+        },
+        {
+          type: 'mat', title: 'קיר דבש מאבן גיר ירושלמית', arab: 'جدار الدبش المزدوج',
+          desc: `קירות בעובי ${(tw*100).toFixed(0)} ס"מ הבנויים משני נדבכי אבן גיר מסותתת (טובזה) עם מילוי אבני שדה וטיט סיד – מבודד תרמי טבעי.`,
+          group: 'walls', pos: new THREE.Vector3(-totalW/2 + tw/2, baseY + H * 0.55, -D/4)
+        },
+        {
+          type: 'mat', title: 'מרצפות שטיח ומשרבייה', arab: 'بلاط السجادة والمشربية',
+          desc: 'ריצוף אריחי מלט מצוירים ביד בדגם ערבסקה, יחד עם סורגי עץ משרבייה המסננים אור שמש ישיר ושומרים על פרטיות.',
+          group: 'walls', pos: new THREE.Vector3(0, baseY + 0.2, 0.8)
+        },
+        {
+          type: 'mat', title: params.roofType === 'flat' ? 'גג סאטח ומעקה סבכה' : 'גג רעפי מרסיי',
+          arab: params.roofType === 'flat' ? 'السطح والدرابزين المفرغ' : 'سقف القرميد الأحمر',
+          desc: params.roofType === 'flat'
+            ? 'גג שטוח עם מרזבי אבן להובלת מי גשמים לבאר שבחצר, מוקף מעקה אבן וחרס מנוקב.'
+            : 'גג רעפי חרס אדומים שיובאו מנמל מרסיי מסוף המאה ה-19.',
+          group: 'roof', pos: new THREE.Vector3(totalW * 0.25, roofBaseY + (params.roofType === 'flat' ? 0.85 : 1.5), 0)
+        },
+        {
+          type: 'mat', title: params.stories === 2 ? 'דרג חיצוני ומעקה סבכה' : 'באר מים, חאביה והחוש',
+          arab: params.stories === 2 ? 'الدرج الخارجي والمرج' : 'خرزة البئر والحوش',
+          desc: params.stories === 2
+            ? 'גרם המדרגות החיצוני המחבר בין חצר המחסן התחתון למרפסת קומת המגורים, על גבי זיזי אבן ומעקה סבכה.'
+            : 'באר איסוף מי גשמים (באר החצר), כדי חרס (חאביה) לצינון מים וחצר אבן מרוצפת בצל עץ הזית.',
+          group: params.stories === 2 ? 'ground' : 'site',
+          pos: new THREE.Vector3(params.stories === 2 ? totalW/2 - 1.1 : -totalW * 0.32, params.stories === 2 ? baseY * 0.65 : 0.9, D/2 + 3.0)
+        },
+        { type: 'dim', title: `רוחב ליוואן: ${W.toFixed(2)} m`, group: 'arcade', pos: new THREE.Vector3(0, baseY + 0.35, facadeZ + 0.75) },
+        { type: 'dim', title: `גובה תקרה: ${H.toFixed(2)} m`, group: 'walls', pos: new THREE.Vector3(totalW/2 + 0.4, baseY + H/2, facadeZ) },
+        { type: 'dim', title: `עומק מבנה: ${D.toFixed(1)} m`, group: 'walls', pos: new THREE.Vector3(-totalW/2 - 0.5, baseY + 0.6, 0) },
+        { type: 'dim', title: `עובי קיר: ${tw.toFixed(2)} m`, group: 'walls', pos: new THREE.Vector3(W/2 + tw/2, baseY + H + 0.1, -D/3) }
+      ];
+    }
+
+    // =========================================================
+    // 4. EXPLODED VIEW, LIGHTING PRESETS & SECTION CUTS
+    // =========================================================
+    function applyExplodeOffsets() {
+      const e = params.explode / 100;
+      if (!groups.site) return;
+      groups.site.position.set(0, 0, 0);
+      groups.ground.position.set(0, e * 0.35, 0);
+      groups.walls.position.set(0, e * 1.9, -e * 0.6);
+      groups.arcade.position.set(0, e * 2.1, e * 3.5);
+      groups.vaults.position.set(0, e * 4.7, 0);
+      groups.roof.position.set(0, e * 7.4, 0);
+    }
+
+    function applyLayerVisibility() {
+      Object.keys(params.layers).forEach(k => {
+        if (groups[k]) groups[k].visible = params.layers[k];
+      });
+    }
+
+    function applySectionCut() {
+      clipPlanes.length = 0;
+      const gfH = params.stories === 2 ? 3.2 : 0.65;
+      const baseY = gfH + (params.stories === 2 ? 0.42 : 0);
+
+      if (params.viewMode === 'plan') {
+        clipPlanes.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), baseY + 1.45));
+      } else if (params.viewMode === 'secA') {
+        clipPlanes.push(new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.1));
+      } else if (params.viewMode === 'secB') {
+        clipPlanes.push(new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.1));
+      }
+      houseRoot.traverse(obj => {
+        if (obj.material) {
+          obj.material.clippingPlanes = clipPlanes;
+          obj.material.needsUpdate = true;
+        }
+      });
+    }
+
+    function applySunTime() {
+      const wrap = document.getElementById('viewportWrap');
+      if (params.renderMode === 'clay') {
+        wrap.classList.add('clay-bg');
+        wrap.style.background = '';
+        scene.fog = new THREE.FogExp2(0xE8D8BC, 0.008);
+        sunLight.color.setHex(0xFFF7E6); sunLight.intensity = 1.1; sunLight.position.set(16, 22, 16);
+        hemiLight.intensity = 0.85; lanternLight.intensity = 0;
+        const earth = scene.getObjectByName('earthTerrain');
+        if (earth) earth.material.color.setHex(0xE4D4B7);
+        return;
+      }
+
+      wrap.classList.remove('clay-bg');
+      const earth = scene.getObjectByName('earthTerrain');
+      if (params.sunTime === 'noon') {
+        wrap.style.background = 'linear-gradient(180deg, #98B6CE 0%, #DAE4E8 55%, #D4BEA0 100%)';
+        scene.fog = new THREE.FogExp2(0xD9CCB8, 0.009);
+        sunLight.color.setHex(0xFFF5E4); sunLight.intensity = 1.55; sunLight.position.set(12, 28, 16);
+        hemiLight.color.setHex(0xE8F1F8); hemiLight.groundColor.setHex(0x8C7355); hemiLight.intensity = 0.78;
+        lanternLight.intensity = 0.3;
+        if (earth) earth.material.color.setHex(0xCBB48E);
+      } else if (params.sunTime === 'sunset') {
+        wrap.style.background = 'linear-gradient(180deg, #7B7482 0%, #D9A77C 52%, #C9A982 100%)';
+        scene.fog = new THREE.FogExp2(0xD4AE87, 0.011);
+        sunLight.color.setHex(0xFFBC73); sunLight.intensity = 1.65; sunLight.position.set(22, 10, 15);
+        hemiLight.color.setHex(0xFFD9B3); hemiLight.groundColor.setHex(0x5E3E26); hemiLight.intensity = 0.65;
+        lanternLight.intensity = 1.5;
+        if (earth) earth.material.color.setHex(0xB89B74);
+      } else {
+        wrap.style.background = 'linear-gradient(180deg, #161824 0%, #2C2420 65%, #231912 100%)';
+        scene.fog = new THREE.FogExp2(0x211914, 0.014);
+        sunLight.color.setHex(0x8CA2CC); sunLight.intensity = 0.42; sunLight.position.set(-14, 20, 12);
+        hemiLight.color.setHex(0x3B445E); hemiLight.groundColor.setHex(0x1E140E); hemiLight.intensity = 0.45;
+        lanternLight.intensity = 3.2;
+        if (earth) earth.material.color.setHex(0x3A2E23);
+      }
+    }
+
+    function setSunTime(t) {
+      params.sunTime = t;
+      document.getElementById('btnSunNoon').classList.toggle('active', t === 'noon');
+      document.getElementById('btnSunSunset').classList.toggle('active', t === 'sunset');
+      document.getElementById('btnSunNight').classList.toggle('active', t === 'night');
+      applySunTime();
+    }
+
+    function setView(mode) {
+      params.viewMode = mode;
+      document.querySelectorAll('.ink-btn').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
+
+      const c = document.getElementById('canvasContainer');
+      const aspect = c.clientWidth / c.clientHeight;
+      const baseY = (params.stories === 2 ? 3.62 : 0.65);
+      const midY = baseY + params.height / 2;
+
+      if (mode === '3d') {
+        activeCam = perspCam;
+        perspCam.position.set(14.5, 10.5, 18.0);
+        controls.object = perspCam;
+        controls.target.set(0, midY * 0.72, 0);
+        controls.enableRotate = true;
+      } else {
+        activeCam = orthoCam;
+        const fr = 12.8;
+        orthoCam.left = -fr * aspect; orthoCam.right = fr * aspect;
+        orthoCam.top = fr; orthoCam.bottom = -fr;
+        orthoCam.zoom = 1.05;
+        orthoCam.updateProjectionMatrix();
+
+        controls.object = orthoCam;
+        if (mode === 'plan') {
+          orthoCam.position.set(0, 36, 0.01);
+          controls.target.set(0, baseY, 0);
+          controls.enableRotate = false;
+        } else if (mode === 'secA' || mode === 'elev') {
+          orthoCam.position.set(0, midY, 36);
+          controls.target.set(0, midY, 0);
+          controls.enableRotate = false;
+        } else if (mode === 'secB') {
+          orthoCam.position.set(36, midY, 0);
+          controls.target.set(0, midY, 0);
+          controls.enableRotate = false;
+        }
+      }
+      controls.update();
+      applySectionCut();
+    }
+
+    // =========================================================
+    // 5. UI HANDLERS & PROJECTION
+    // =========================================================
+    function onParamChange() {
+      params.liwanW = parseFloat(document.getElementById('sldWidth').value);
+      params.depth = parseFloat(document.getElementById('sldDepth').value);
+      params.height = parseFloat(document.getElementById('sldHeight').value);
+      params.wallT = parseFloat(document.getElementById('sldWall').value);
+      const newEx = parseInt(document.getElementById('sldExplode').value, 10);
+
+      document.getElementById('valWidth').textContent = `${params.liwanW.toFixed(2)} m`;
+      document.getElementById('valDepth').textContent = `${params.depth.toFixed(2)} m`;
+      document.getElementById('valHeight').textContent = `${params.height.toFixed(2)} m`;
+      document.getElementById('valWall').textContent = `${params.wallT.toFixed(2)} m`;
+      document.getElementById('valExplode').textContent = `${newEx}%`;
+
+      if (newEx !== params.explode) {
+        params.explode = newEx;
+        applyExplodeOffsets();
+      }
+      rebuildHouse();
+    }
+
+    function onLayerToggle() {
+      params.layers.roof = document.getElementById('chkRoof').checked;
+      params.layers.vaults = document.getElementById('chkVaults').checked;
+      params.layers.arcade = document.getElementById('chkArcade').checked;
+      params.layers.walls = document.getElementById('chkWalls').checked;
+      params.layers.ground = document.getElementById('chkGround').checked;
+      params.layers.site = document.getElementById('chkSite').checked;
+      applyLayerVisibility();
+    }
+
+    function setStories(n) {
+      params.stories = n;
+      document.getElementById('btn1Story').classList.toggle('active', n === 1);
+      document.getElementById('btn2Story').classList.toggle('active', n === 2);
+      rebuildHouse();
+    }
+
+    function setRoofType(t) {
+      params.roofType = t;
+      document.getElementById('btnRoofFlat').classList.toggle('active', t === 'flat');
+      document.getElementById('btnRoofTile').classList.toggle('active', t === 'tile');
+      rebuildHouse();
+    }
+
+    function setRenderMode(mode) {
+      params.renderMode = mode;
+      document.getElementById('btnRenderReal').classList.toggle('active', mode === 'realistic');
+      document.getElementById('btnRenderClay').classList.toggle('active', mode === 'clay');
+      applySunTime();
+      rebuildHouse();
+    }
+
+    function toggleAnnotations(kind) {
+      if (kind === 'mat') {
+        params.showMatAnno = !params.showMatAnno;
+        document.getElementById('btnAnnoMat').classList.toggle('active', params.showMatAnno);
+      } else {
+        params.showDimAnno = !params.showDimAnno;
+        document.getElementById('btnAnnoDim').classList.toggle('active', params.showDimAnno);
+      }
+    }
+
+    function showToast(anno) {
+      document.getElementById('toastTitle').textContent = anno.title;
+      document.getElementById('toastArab').textContent = anno.arab || '';
+      document.getElementById('toastBody').textContent = anno.desc || '';
+      document.getElementById('detailToast').classList.add('visible');
+    }
+
+    function closeToast() {
+      document.getElementById('detailToast').classList.remove('visible');
+    }
+
+    function updateAnnotations() {
+      const layer = document.getElementById('annotationsLayer');
+      const c = document.getElementById('canvasContainer');
+      const w = c.clientWidth, h = c.clientHeight;
+      layer.innerHTML = '';
+
+      annoAnchors.forEach(a => {
+        if (a.type === 'mat' && !params.showMatAnno) return;
+        if (a.type === 'dim' && !params.showDimAnno) return;
+        if (groups[a.group] && !groups[a.group].visible) return;
+
+        const worldPos = a.pos.clone();
+        if (groups[a.group]) worldPos.add(groups[a.group].position);
+
+        const projected = worldPos.project(activeCam);
+        if (projected.z > 1) return;
+
+        const sx = (projected.x * 0.5 + 0.5) * w;
+        const sy = (-projected.y * 0.5 + 0.5) * h;
+        if (sx < 30 || sx > w - 30 || sy < 40 || sy > h - 30) return;
+
+        const pin = document.createElement('div');
+        pin.className = `anno-pin ${a.type === 'dim' ? 'dim-pin' : ''}`;
+        pin.style.left = `${sx}px`;
+        pin.style.top = `${sy}px`;
+        pin.textContent = a.title;
+        if (a.type === 'mat') pin.onclick = () => showToast(a);
+        layer.appendChild(pin);
+      });
+    }
+
+    function onResize() {
+      const c = document.getElementById('canvasContainer');
+      const w = c.clientWidth, h = c.clientHeight;
+      perspCam.aspect = w / h;
+      perspCam.updateProjectionMatrix();
+
+      const aspect = w / h, fr = 12.8;
+      orthoCam.left = -fr * aspect; orthoCam.right = fr * aspect;
+      orthoCam.top = fr; orthoCam.bottom = -fr;
+      orthoCam.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, activeCam);
+      updateAnnotations();
+    }
+
+    // =========================================================
+    // 6. ARCHIVE MODAL (20 EXAMPLES WITH INK SCHEMATICS)
+    // =========================================================
+    function buildPlanSVG(ex) {
+      const is2 = ex.stories === 2;
+      return `<svg width="110" height="72" viewBox="0 0 110 72" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="8" width="98" height="54" fill="#F8F0DF" stroke="#3B2416" stroke-width="2.5"/>
+        <line x1="38" y1="8" x2="38" y2="62" stroke="#3B2416" stroke-width="2"/>
+        <line x1="72" y1="8" x2="72" y2="62" stroke="#3B2416" stroke-width="2"/>
+        <line x1="38" y1="28" x2="38" y2="42" stroke="#F8F0DF" stroke-width="3.5"/>
+        <line x1="72" y1="28" x2="72" y2="42" stroke="#F8F0DF" stroke-width="3.5"/>
+        <line x1="41" y1="62" x2="69" y2="62" stroke="#F8F0DF" stroke-width="3.5"/>
+        <circle cx="49" cy="62" r="2.3" fill="#8A3320"/>
+        <circle cx="61" cy="62" r="2.3" fill="#8A3320"/>
+        <line x1="8" y1="10" x2="36" y2="60" stroke="#9C6F34" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <line x1="36" y1="10" x2="8" y2="60" stroke="#9C6F34" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <line x1="40" y1="10" x2="70" y2="60" stroke="#9C6F34" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <line x1="70" y1="10" x2="40" y2="60" stroke="#9C6F34" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <line x1="74" y1="10" x2="102" y2="60" stroke="#9C6F34" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <line x1="102" y1="10" x2="74" y2="60" stroke="#9C6F34" stroke-width="0.8" stroke-dasharray="2,2"/>
+        ${is2 ? '<rect x="78" y="62" width="24" height="6" fill="none" stroke="#6E4A32" stroke-width="1.2"/>' : ''}
+      </svg>`;
+    }
+
+    function buildSectionSVG(ex) {
+      const is2 = ex.stories === 2, isTile = ex.roof === 'tile';
+      const yTop = is2 ? 20 : 32;
+      return `<svg width="110" height="72" viewBox="0 0 110 72" xmlns="http://www.w3.org/2000/svg">
+        <line x1="4" y1="65" x2="106" y2="65" stroke="#6E4A32" stroke-width="1.5"/>
+        <rect x="10" y="${yTop}" width="90" height="${65 - yTop}" fill="#F8F0DF" stroke="#3B2416" stroke-width="2"/>
+        <line x1="38" y1="${yTop}" x2="38" y2="65" stroke="#3B2416" stroke-width="1.5"/>
+        <line x1="72" y1="${yTop}" x2="72" y2="65" stroke="#3B2416" stroke-width="1.5"/>
+        ${is2 ? '<line x1="10" y1="44" x2="100" y2="44" stroke="#3B2416" stroke-width="2"/>' : ''}
+        <path d="M12 ${yTop + 14} Q24 ${yTop + 1} 36 ${yTop + 14}" fill="none" stroke="#8A3320" stroke-width="1.3"/>
+        <path d="M40 ${yTop + 14} Q55 ${yTop + 1} 70 ${yTop + 14}" fill="none" stroke="#8A3320" stroke-width="1.3"/>
+        <path d="M74 ${yTop + 14} Q86 ${yTop + 1} 98 ${yTop + 14}" fill="none" stroke="#8A3320" stroke-width="1.3"/>
+        ${isTile
+          ? `<polygon points="7,${yTop} 55,${yTop - 13} 103,${yTop}" fill="rgba(138,51,32,0.28)" stroke="#8A3320" stroke-width="1.5"/>`
+          : `<line x1="10" y1="${yTop - 4}" x2="100" y2="${yTop - 4}" stroke="#3B2416" stroke-width="2"/>`
+        }
+      </svg>`;
+    }
+
+    function loadExamplePreset(id) {
+      const ex = EXAMPLES_20.find(e => e.id === id);
+      if (!ex) return;
+      document.getElementById('sldWidth').value = ex.w;
+      document.getElementById('sldDepth').value = ex.d;
+      document.getElementById('sldHeight').value = ex.h;
+      document.getElementById('sldWall').value = ex.wall;
+      setStories(ex.stories);
+      setRoofType(ex.roof);
+      onParamChange();
+      closeArchive();
+      showToast({
+        title: `נטענו פרופורציות: ${ex.name}`,
+        arab: ex.loc,
+        desc: `${ex.desc} (רוחב ליוואן ${ex.w}מ׳, עומק ${ex.d}מ׳, גובה ${ex.h}מ׳, קיר ${ex.wall}מ׳).`
+      });
+    }
+
+    function openArchive(tab) {
+      document.getElementById('archiveModal').classList.add('open');
+      switchArchiveTab(tab);
+    }
+
+    function closeArchive() {
+      document.getElementById('archiveModal').classList.remove('open');
+    }
+
+    function switchArchiveTab(tab) {
+      document.getElementById('tabBtnExamples').classList.toggle('wax', tab === 'examples');
+      document.getElementById('tabBtnBiblio').classList.toggle('wax', tab === 'biblio');
+      const body = document.getElementById('archiveBody');
+
+      if (tab === 'examples') {
+        body.innerHTML = `<div class="examples-grid">` + EXAMPLES_20.map(ex => `
+          <div class="ex-card">
+            <div>
+              <h4>${ex.id}. ${ex.name}</h4>
+              <div class="ex-loc">${ex.loc} • ${ex.stories} קומות • ${ex.roof === 'tile' ? 'רעפי מרסיי' : 'גג שטוח'}</div>
+              <p class="ex-desc" style="margin-top:6px;">${ex.desc}</p>
+            </div>
+            <div class="ex-drawings">
+              <div class="ex-draw-box">${buildPlanSVG(ex)}<div>תוכנית (ליוואן + ג׳נבין)</div></div>
+              <div class="ex-draw-box">${buildSectionSVG(ex)}<div>חתך (קמרונות + קירוי)</div></div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="scroll-btn wax" style="flex:1; justify-content:center; font-size:0.8rem;" onclick="loadExamplePreset(${ex.id})">טען פרופורציות למודל</button>
+              <a class="scroll-btn" style="text-decoration:none; font-size:0.8rem;" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(ex.name + ' ' + ex.loc)}">תמונות ↗</a>
+            </div>
+          </div>
+        `).join('') + `</div>`;
+      } else {
+        body.innerHTML = `<div class="biblio-list">` + CANONICAL_SOURCES.map(b => `
+          <div class="bib-card">
+            <span class="bib-lang">${b.lang}</span>
+            <h4>${b.title}</h4>
+            <p>${b.desc}</p>
+          </div>
+        `).join('') + `</div>`;
+      }
+    }
+
+    initStudentName();
+    initThree();
+  </script>
+</body>
+</html>

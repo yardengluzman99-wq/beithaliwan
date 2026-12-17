@@ -1,0 +1,6 @@
+{
+  "name": "בית הליוואן | بيت الليوان — מחקר אדריכלי ומודל תלת-ממדי",
+  "description": "מחקר אדריכלי קאנוני, ארכיון 20 דוגמאות מתועדות ומודל תלת-ממדי פרמטרי של בית הליוואן המסורתי — תוכניות, חתכים, חזיתות ופירוק מבני.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
